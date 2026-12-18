@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Torito Chambitas</title>
+<meta name="claude:search" content="Torito Chambitas, versión conversación: app web móvil que funciona como un chat tipo WhatsApp. El asistente abre una ventana de catálogo a pantalla completa donde el cliente elige el servicio a domicilio que necesita en Perote (plomería, electricidad, limpieza y más) y marca los trabajos específicos; luego pregunta nombre, dirección, horario y pago, arma el resumen y lo envía por WhatsApp a la central. También permite a profesionales registrarse y corregir respuestas. Diseño naranja y rojo con los colores de Torito, tarjetas de servicios con íconos, barra de progreso y botones con degradado.">
+<style>
+:root{--o:#cc4309;--r:#b3121f;--ink:#241c17;--bg:#fff6ee;--mute:#6f645c;--line:#f0dfd2;--grad:linear-gradient(135deg,#cc4309,#b3121f);--sh:0 2px 10px rgba(90,40,15,.10)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#e9ddd3;color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.app{max-width:520px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--bg);box-shadow:0 0 40px rgba(0,0,0,.18);position:relative;overflow:hidden}
+.hd{background:var(--grad);color:#fff;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 12px) 8px 20px 16px;flex:none;border-radius:0 0 26px 26px;box-shadow:0 8px 20px rgba(179,18,31,.25);position:relative;z-index:2}
+.av{width:48px;height:48px;border-radius:16px;background:#fff;color:var(--o);display:grid;place-items:center;font-weight:900;font-size:1.5rem;flex:none;box-shadow:0 3px 8px rgba(0,0,0,.18)}
+.hd .t{flex:1;min-width:0}
+.hd b{display:block;font-size:1.15rem;line-height:1.15;letter-spacing:.2px}
+.hd small{opacity:.95;font-size:.85rem}
+.hd button{background:none;border:0;color:#fff;font-size:1.3rem;min-width:44px;min-height:44px;cursor:pointer;border-radius:50%}
+.hd button[hidden]{display:none}
+.hd button:active{background:rgba(255,255,255,.18)}
+.prog{position:absolute;left:18px;right:18px;bottom:8px;height:4px;border-radius:4px;background:rgba(255,255,255,.3)}
+.prog i{display:block;height:100%;width:0;background:#fff;border-radius:4px;transition:width .45s ease}
+.chat{flex:1;overflow-y:auto;padding:18px 14px 8px;display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth;background-image:radial-gradient(rgba(204,67,9,.07) 1.4px,transparent 1.4px);background-size:22px 22px}
+.b{max-width:86%;padding:11px 14px;border-radius:20px;font-size:1rem;line-height:1.4;box-shadow:var(--sh);word-wrap:break-word}
+.b.new{animation:pop .24s ease-out}
+.b.bot{align-self:flex-start;background:#fff;border-top-left-radius:6px}
+.b.me{align-self:flex-end;background:var(--grad);color:#fff;border-top-right-radius:6px;font-weight:500}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+.day{align-self:center;background:#fff;color:var(--mute);font-size:.8rem;padding:4px 14px;border-radius:99px;margin:2px 0 8px;box-shadow:var(--sh)}
+.typing{align-self:flex-start;background:#fff;border-radius:20px;border-top-left-radius:6px;padding:13px 15px;display:flex;gap:5px;box-shadow:var(--sh)}
+.typing i{width:7px;height:7px;border-radius:50%;background:#d9a98c;animation:bl 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-4px);opacity:1}}
+.sum{white-space:pre-line;border-left:5px solid var(--o);padding-left:14px}
+.sum b{display:block;margin-bottom:4px;color:var(--o);font-size:1.05rem}
+</style>
+<div class="app" id="app">
+  <div class="hd"><div class="av">T</div><div class="t"><b>Torito Chambitas</b><small>Servicios a domicilio · Perote</small></div><button id="cfg" hidden aria-label="Configurar WhatsApp de la central" title="Configuración">⚙</button><div class="prog" aria-hidden="true"><i id="pr"></i></div></div>
+  <div class="chat" id="chat" role="log" aria-live="polite" aria-relevant="additions"></div>
+
+  <style>
+.qr{flex:none;background:linear-gradient(transparent,rgba(255,246,238,.97) 28%)}
+.qr:empty{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:6px 14px 4px;max-height:34vh;max-height:34dvh;overflow-y:auto}
+.acts{display:flex;flex-wrap:wrap;gap:8px;padding:4px 14px 10px}
+.c{border:1.5px solid #f2c4aa;background:#fff;color:var(--o);font-weight:700;font-size:.95rem;min-height:46px;padding:9px 17px;border-radius:99px;cursor:pointer;transition:.12s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 1px 3px rgba(90,40,15,.08)}
+.c:active{background:var(--grad);color:#fff;border-color:transparent}
+.c.main{background:var(--grad);color:#fff;border-color:transparent;font-size:1.05rem;padding:14px 20px;flex:1 1 100%;border-radius:16px;box-shadow:0 6px 16px rgba(179,18,31,.30)}
+.c.main[aria-disabled=true]{background:#ece6e1;color:#5c524b;box-shadow:none;pointer-events:none}
+.c.soft{border-color:#e3d6cc;color:var(--mute);background:rgba(255,255,255,.8);font-weight:600}
+.bar{flex:none;display:flex;gap:8px;padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;align-items:center;box-shadow:0 -4px 14px rgba(90,40,15,.07)}
+.bar[hidden]{display:none}
+.bar input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:99px;padding:13px 18px;font-size:1rem;background:#fff9f4;outline:none}
+.bar input:focus-visible{border-color:var(--o);box-shadow:0 0 0 3px rgba(204,67,9,.18)}
+.bar input:disabled{background:#eee8e3;color:var(--mute)}
+.bar button{flex:none;width:50px;height:50px;border-radius:50%;border:0;background:var(--grad);color:#fff;font-size:1.2rem;cursor:pointer;display:grid;place-items:center;box-shadow:0 4px 10px rgba(179,18,31,.3)}
+.bar button:disabled{background:#d9d1cb;color:#5c524b;box-shadow:none;cursor:default}
+</style>
+  <div class="qr" id="qr" role="group" aria-label="Opciones de respuesta"></div>
+  <form class="bar" id="form" autocomplete="off" hidden>
+    <input id="inp" placeholder="Escribe tu respuesta…" aria-label="Tu respuesta" maxlength="120">
+    <button type="submit" id="go" aria-label="Enviar respuesta">➤</button>
+  </form>
+
+  <style>
+.wv{position:absolute;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;animation:up .26s ease-out}
+.wv[hidden]{display:none}
+@keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.wv-hd{display:flex;align-items:center;gap:4px;background:var(--grad);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 6px 14px 8px;flex:none;border-radius:0 0 26px 26px;box-shadow:0 8px 20px rgba(179,18,31,.25)}
+.wv-hd b{flex:1;font-size:1.12rem;padding-left:6px}
+.wv-hd button{min-width:44px;min-height:44px;background:none;border:0;color:#fff;font-size:1.3rem;border-radius:50%;cursor:pointer}
+.wv-hd button[hidden]{display:none}
+.wv-hd button:active{background:rgba(255,255,255,.18)}
+.wv-body{flex:1;overflow-y:auto;padding:18px 14px 20px}
+.wv-foot{flex:none;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -4px 14px rgba(90,40,15,.07)}
+.wv-foot:empty{display:none}
+.wv-foot button{display:block;width:100%;min-height:54px;border:0;border-radius:16px;background:var(--grad);color:#fff;font-weight:800;font-size:1.05rem;cursor:pointer;box-shadow:0 6px 16px rgba(179,18,31,.28)}
+.wv-foot button[aria-disabled=true]{background:#ece6e1;color:#5c524b;box-shadow:none;pointer-events:none}
+.wv-q{font-size:1.4rem;font-weight:800;margin:0 0 4px;letter-spacing:-.2px}
+.wv-s{color:var(--mute);font-size:.95rem;margin:0 0 16px}
+.wv-search{width:100%;padding:14px 18px;border:1.5px solid var(--line);border-radius:99px;font-size:1rem;background:#fff;margin-bottom:16px;outline:none;box-shadow:var(--sh)}
+.wv-search:focus{border-color:var(--o);box-shadow:0 0 0 3px rgba(204,67,9,.18)}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sc{display:flex;flex-direction:column;gap:8px;text-align:left;background:#fff;border:0;border-radius:20px;padding:16px 14px;cursor:pointer;min-height:128px;transition:.12s;box-shadow:var(--sh)}
+.sc:active{transform:scale(.96)}
+.sc .ic{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;background:var(--tint,#ffe9dc);color:var(--ico,#cc4309)}
+.sc .ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sc b{font-size:1.02rem;line-height:1.15}
+.sc small{color:var(--mute);font-size:.82rem;line-height:1.25}
+.sempty{text-align:center;color:var(--mute);padding:26px 0;grid-column:1/-1}
+.jr{display:flex;align-items:center;gap:14px;min-height:58px;background:#fff;border:2px solid transparent;border-radius:16px;padding:8px 16px;margin-bottom:10px;cursor:pointer;font-size:1.02rem;box-shadow:var(--sh)}
+.jr:has(input:checked){border-color:var(--o);background:#fff1e8}
+.jr input{width:24px;height:24px;accent-color:var(--o);flex:none}
+.wv-x{width:100%;min-height:90px;border:1.5px solid var(--line);border-radius:16px;padding:13px 16px;font-size:1rem;background:#fff;resize:vertical;outline:none;margin-top:6px;box-shadow:var(--sh)}
+.wv-x:focus{border-color:var(--o);box-shadow:0 0 0 3px rgba(204,67,9,.18)}
+</style>
+  <div class="wv" id="wv" role="dialog" aria-modal="true" aria-labelledby="wv-t" hidden>
+    <div class="wv-hd"><button id="wv-back" aria-label="Volver" hidden>←</button><b id="wv-t">Elige un servicio</b><button id="wv-x" aria-label="Cerrar">✕</button></div>
+    <div class="wv-body" id="wv-body"></div>
+    <div class="wv-foot" id="wv-foot"></div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SVC=[
+ {n:'Plomería',d:'Fugas, boiler, drenaje',t:'#e3f0ff',c:'#1565c0',p:'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z'},
+ {n:'Electricidad',d:'Instalaciones y fallas',t:'#fff3d6',c:'#b26a00',p:'M13 2 4 14h7l-1 8 9-12h-7z'},
+ {n:'Limpieza',d:'Casa, oficina, post-obra',t:'#e0f7f4',c:'#00796b',p:'M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z'},
+ {n:'Pintura',d:'Interiores y exteriores',t:'#f3e5ff',c:'#7b1fa2',p:'M5 3h11a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M17 6h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-7v3 M10 13h4v8h-4z'},
+ {n:'Cerrajería',d:'Chapas y llaves',t:'#eceff1',c:'#455a64',p:'M12 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0 M13 11 4 20 M7 17l2 2 M10 14l2 2'},
+ {n:'Albañilería',d:'Obra y reparaciones',t:'#ffe6dc',c:'#c2410c',p:'M3 4h18v5H3z M3 9h9v5H3z M12 9h9v5h-9z M3 14h18v5H3z'},
+ {n:'Carpintería',d:'Muebles y puertas',t:'#f3e8dc',c:'#8d5a2b',p:'M14 4l6 6-3 3-6-6z M11 9l-7 7 4 4 7-7'},
+ {n:'Jardinería',d:'Poda y mantenimiento',t:'#e6f5e0',c:'#2e7d32',p:'M5 19c0-9 5-14 15-14 0 10-5 15-14 15 M5 19c2-5 5-8 9-10'},
+ {n:'Electrodomésticos',d:'Lavadoras, refris, estufas',t:'#e8eaff',c:'#3949ab',p:'M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M8 14a4 4 0 1 0 8 0 4 4 0 1 0-8 0 M8 6h.01 M11 6h.01'},
+ {n:'Fletes y mudanzas',d:'Carga y traslados',t:'#ffe3ea',c:'#c2185b',p:'M2 6h11v10H2z M13 9h5l3 3v4h-8z M4.5 18.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0 M15.5 18.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0'},
+ {n:'Cómputo / TV',d:'Equipos y redes',t:'#e0f4fb',c:'#0277bd',p:'M4 5h16v11H4z M2 19h20'},
+ {n:'Otro trabajo',d:'Cuéntanos qué necesitas',t:'#eceff1',c:'#37474f',p:'M12 5v14 M5 12h14'}
+];
+const SERV=SVC.map(s=>s.n);
+const SUG={
+ 'Plomería':['Fuga de agua','Boiler no calienta','Drenaje tapado','Cambiar llave o regadera','Cambiar taza de baño','Instalar boiler','Revisar tinaco o cisterna','Bomba de agua'],
+ 'Electricidad':['Sin luz en un cuarto','Instalar contactos','Cambiar apagadores','Instalar lámparas','Revisar el medidor','Cortos o calentamiento','Instalar ventilador','Cableado nuevo'],
+ 'Limpieza':['Limpieza general','Limpieza profunda','Después de obra','Oficina o local','Lavar muebles o colchones','Vidrios y ventanas','Cocina y baños','Limpieza de terreno'],
+ 'Pintura':['Pintar una recámara','Pintar sala o comedor','Pintar fachada','Impermeabilizar','Pintar reja o portón','Resanar paredes','Retoques','Barnizar madera'],
+ 'Cerrajería':['Me quedé sin llaves','Cambiar chapa','Copia de llaves','Chapa trabada','Instalar chapa digital','Abrir puerta o portón','Cambiar cerrojo','Llaves de auto'],
+ 'Albañilería':['Reparar muro','Colar o aplanar','Poner piso','Construir un cuarto','Arreglar goteras','Poner azulejo','Barda o reja','Remodelar baño'],
+ 'Carpintería':['Arreglar puerta','Hacer un mueble','Closet o cocina integral','Reparar ventana','Reparar mueble','Instalar repisas','Techo o pérgola','Puerta nueva'],
+ 'Jardinería':['Podar árboles','Cortar pasto','Limpiar terreno','Plantar o diseñar jardín','Instalar riego','Retirar escombro o ramas','Fumigar plagas','Mantenimiento mensual'],
+ 'Electrodomésticos':['Lavadora no funciona','Refri no enfría','Estufa o boiler de gas','Microondas','Aire acondicionado o minisplit','Instalar lavadora','Licuadora o pequeños','Secadora'],
+ 'Fletes y mudanzas':['Mudanza de casa','Mover un mueble','Flete local','Cargar materiales','Flete a otra ciudad','Subir o bajar muebles','Retirar escombro','Entrega de mercancía'],
+ 'Cómputo / TV':['Computadora lenta','Instalar internet/WiFi','Pantalla o TV','Impresora','Instalar cámaras','Formatear o instalar programas','Recuperar archivos','Instalar TV en pared']
+};
+const CUANDO=['Hoy lo antes posible','Hoy en la tarde','Mañana','Esta semana','Solo cotización'];
+const PAGO=['Efectivo','Transferencia','Tarjeta / link de pago','Lo veo con el profesional'];
+const WORK='Quiero trabajar con ustedes';
+const FL={
+ order:[
+  {k:'svc',q:'¿Qué servicio necesitas? Toca el botón para abrir el catálogo y elegir el servicio y el trabajo.',t:'wv'},
+  {k:'nombre',q:'¿Cómo te llamas?',t:'text',ph:'Tu nombre',max:60},
+  {k:'dir',q:'¿Cuál es la dirección o colonia donde haremos el trabajo?',t:'text',ph:'Calle, número y colonia',max:120},
+  {k:'cuando',q:'¿Cuándo lo necesitas?',t:'chips',o:()=>CUANDO},
+  {k:'pago',q:'¿Cómo prefieres pagar? Pagas al terminar el trabajo.',t:'chips',o:()=>PAGO}
+ ],
+ worker:[
+  {k:'wn',q:'¡Qué bueno! Vamos a registrarte. ¿Cuál es tu nombre completo?',t:'text',ph:'Tu nombre completo',max:60},
+  {k:'wo',q:'¿Cuál es tu oficio?',t:'chips',o:()=>SERV},
+  {k:'we',q:'¿Cuántos años de experiencia tienes y en qué zonas trabajas?',t:'text',ph:'Ej. 8 años, Perote y Totalco',max:120}
+ ],
+ cfg:[{k:'num',q:'Escribe el WhatsApp de la central (10 dígitos). Ahí llegarán los pedidos.',t:'text',ph:'Ej. 2821037516',im:'numeric',max:16}]
+};
+const CENTRAL='2821048517'; /* WhatsApp fijo de la central (10 dígitos). Cuando se llena, el engrane se oculta para los clientes. */
+function normNum(v){let d=String(v||'').replace(/\D/g,'');d=d.replace(/^(521|52|044|045)(?=\d{10}$)/,'');return /^[1-9]\d{9}$/.test(d)?d:''}
+const ADMIN=!normNum(CENTRAL)||location.hash==='#admin';
+let num=normNum(CENTRAL);try{num=normNum(localStorage.getItem('sd-num'))||num}catch(e){}
+let S={mode:null,i:0,data:{},log:[],ret:null};
+let busy=false,resetArm=false;
+const chat=$('chat'),qr=$('qr'),inp=$('inp'),go=$('go'),bar=$('form'),app=$('app'),wv=$('wv');
+$('cfg').hidden=!ADMIN;
+const cl=v=>String(v||'').replace(/[*_~`]/g,'').trim();
+const wf=s=>s.toWellFormed?s.toWellFormed():s;
+const snap=()=>{try{sessionStorage.setItem('sd-S',JSON.stringify(S))}catch(e){}window.claude?.hot?.snapshot?.(()=>JSON.parse(JSON.stringify(S)))};
+const sleep=ms=>new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion:reduce)').matches?0:ms));
+
+function bubble(m,anim){if(m.f==='day')return `<div class="day">${esc(m.t)}</div>`;const f=m.f==='me'?'me':'bot';return `<div class="b ${f}${m.s?' sum':''}${anim?' new':''}">${m.s?`<b>${esc(m.h)}</b>`:''}${esc(m.t)}</div>`}
+const toEnd=()=>{chat.scrollTop=chat.scrollHeight};
+function renderAll(){chat.innerHTML=S.log.map(m=>bubble(m)).join('');toEnd()}
+function addB(m){chat.insertAdjacentHTML('beforeend',bubble(m,true));toEnd()}
+function typing(on){const t=$('typ');if(on&&!t)chat.insertAdjacentHTML('beforeend','<div class="typing" id="typ" aria-hidden="true"><i></i><i></i><i></i></div>');else if(!on&&t)t.remove();toEnd()}
+async function bot(t,extra){busy=true;controls();typing(true);await sleep(480);typing(false);const m=Object.assign({f:'bot',t},extra||{});S.log.push(m);addB(m);busy=false;snap()}
+function me(t){const m={f:'me',t};S.log.push(m);addB(m);snap()}
+new ResizeObserver(toEnd).observe(chat);
+
+function wa(text){return 'https://wa.me/52'+num+'?text='+encodeURIComponent(wf(text))}
+function orderText(d){return `*Torito Chambitas - Pedido de servicio a domicilio*\nServicio: ${cl(d.svc)}\nNombre: ${cl(d.nombre)}\nDirección: ${cl(d.dir)}\nTrabajo: ${cl(d.desc)}\nCuándo: ${cl(d.cuando)}\nPago: ${cl(d.pago)}\nTe mando mi ubicación por WhatsApp a continuación`}
+function workerText(d){return `*Quiero trabajar con Torito Chambitas*\nNombre: ${cl(d.wn)}\nOficio: ${cl(d.wo)}\nExperiencia y zona: ${cl(d.we)}`}
+const step=()=>S.mode&&FL[S.mode]?FL[S.mode][S.i]:null;
+const chip=(label,cls,attrs)=>`<button type="button" class="c ${cls||''}" ${attrs||''}>${esc(label)}</button>`;
+
+function controls(){
+  const pr=$('pr');if(pr){const n=S.mode==='order'?FL.order.length:S.mode==='worker'?FL.worker.length:1;pr.style.width=(S.mode==='done'?100:(S.mode==='order'||S.mode==='worker')?Math.round(S.i/n*100):0)+'%'}
+  if(busy){qr.innerHTML='';inp.disabled=true;go.disabled=true;return}
+  const st=step();let chips='',acts='',canType=false,ph='',im='text',foc=false,max=120;
+  if(S.mode==='done'){
+    const d=S.data,txt=S.kind==='worker'?workerText(d):orderText(d);
+    if(S.sent){
+      acts+=`<span class="c main" aria-disabled="true">Pedido enviado ✅</span>`;
+      if(num)acts+=`<a class="c soft" href="${wa(txt)}" target="_blank" rel="noopener noreferrer">Enviar de nuevo</a>`;
+      acts+=chip('Hacer otro pedido','','data-act="reset"');
+    }else{
+      acts+=num?`<a class="c main" data-send="1" href="${wa(txt)}" target="_blank" rel="noopener noreferrer">Enviar por WhatsApp ✅</a>`:`<span class="c main" aria-disabled="true">Enviar por WhatsApp ✅</span>`;
+      if(!num&&ADMIN)acts+=chip('Configurar WhatsApp de la central','','data-act="cfg"');
+      acts+=chip('← Cambiar algo','soft','data-act="back"')+chip(resetArm?'¿Seguro? Toca otra vez':'Empezar de nuevo','soft','data-act="reset"');
+    }
+  }else if(st){
+    if(st.t==='wv'){acts+=chip('🛠️ Elegir servicio','main','data-act="wv"')+chip(WORK,'soft','data-v="'+WORK+'"')}
+    else if(st.t==='chips'){chips=st.o(S.data).map(o=>chip(o,'','data-v="'+esc(o)+'"')).join('')}
+    else{canType=true;ph=st.ph||'Escribe aquí…';foc=true;im=st.im||'text';max=st.max||120}
+    if((S.mode==='order'&&S.i>0)||S.mode==='worker')acts+=chip('← Corregir la anterior','soft','data-act="back"');
+  }
+  qr.innerHTML=(chips?`<div class="chips">${chips}</div>`:'')+(acts?`<div class="acts">${acts}</div>`:'');
+  bar.hidden=!canType;inp.disabled=!canType;go.disabled=!canType;inp.placeholder=ph;inp.inputMode=im;inp.maxLength=max;
+  if(canType&&foc)inp.focus({preventScroll:true});
+}
+
+/* ---------- Webview del catálogo ---------- */
+let WV={svc:null,sel:[],q:'',x:''};
+function wvOpen(){if(busy)return;WV={svc:null,sel:[],q:'',x:''};wv.hidden=false;wvView()}
+function wvClose(){wv.hidden=true}
+function svcCards(){
+  const q=WV.q.trim().toLowerCase();
+  const r=SVC.filter(s=>!q||(s.n+' '+s.d+' '+(SUG[s.n]||[]).join(' ')).toLowerCase().includes(q));
+  return r.length?r.map(s=>`<button type="button" class="sc" data-s="${esc(s.n)}" style="--tint:${s.t};--ico:${s.c}"><span class="ic"><svg viewBox="0 0 24 24"><path d="${s.p}"/></svg></span><b>${esc(s.n)}</b><small>${esc(s.d)}</small></button>`).join(''):'<div class="sempty">No encontramos ese servicio. Prueba con “Otro trabajo”.</div>';
+}
+function wvView(){
+  const body=$('wv-body'),foot=$('wv-foot');
+  $('wv-back').hidden=!WV.svc;
+  if(!WV.svc){
+    $('wv-t').textContent='Elige un servicio';
+    body.innerHTML=`<p class="wv-q">¿Qué necesitas en casa?</p><p class="wv-s">Toca el servicio que buscas.</p><input class="wv-search" id="wv-q" placeholder="Buscar: plomero, luz, limpieza…" aria-label="Buscar servicio" value="${esc(WV.q)}" autocomplete="off"><div class="sgrid" id="sgrid">${svcCards()}</div>`;
+    foot.innerHTML='';body.scrollTop=0;
+  }else{
+    const opts=SUG[WV.svc]||[];
+    $('wv-t').textContent=WV.svc;
+    body.innerHTML=`<p class="wv-q">${opts.length?'¿Qué trabajo necesitas?':'Cuéntanos qué necesitas'}</p><p class="wv-s">${opts.length?'Toca todas las opciones que apliquen.':'Describe el trabajo con tus palabras.'}</p>`
+     +opts.map((o,i)=>`<label class="jr"><input type="checkbox" data-j="${i}"${WV.sel.includes(o)?' checked':''}><span>${esc(o)}</span></label>`).join('')
+     +`<textarea class="wv-x" id="wv-xt" maxlength="160" placeholder="${opts.length?'¿Algo más? Escríbelo aquí (opcional)':'Describe el trabajo…'}" aria-label="Detalle del trabajo">${esc(WV.x)}</textarea>`;
+    foot.innerHTML='<button type="button" id="wv-ok"></button>';wvSync();body.scrollTop=0;
+  }
+}
+function wvSync(){
+  const b=$('wv-ok');if(!b)return;
+  const ok=WV.sel.length||WV.x.trim();
+  b.textContent=WV.sel.length?`Listo ✅ (${WV.sel.length})`:'Listo ✅';
+  b.setAttribute('aria-disabled',ok?'false':'true');
+}
+function wvDone(){
+  if(busy||!WV.svc)return;
+  const parts=[...WV.sel];if(WV.x.trim())parts.push(WV.x.trim());
+  if(!parts.length)return;
+  const svc=WV.svc,desc=parts.join(', ');
+  wvClose();answerSvc(svc,desc);
+}
+$('wv-body').addEventListener('click',e=>{const c=e.target.closest('[data-s]');if(c){WV.svc=c.dataset.s;WV.sel=[];WV.x='';wvView()}});
+$('wv-body').addEventListener('input',e=>{
+  if(e.target.id==='wv-q'){WV.q=e.target.value;$('sgrid').innerHTML=svcCards()}
+  else if(e.target.id==='wv-xt'){WV.x=e.target.value;wvSync()}
+});
+$('wv-body').addEventListener('change',e=>{
+  const j=e.target.dataset&&e.target.dataset.j;if(j===undefined)return;
+  const o=(SUG[WV.svc]||[])[+j],i=WV.sel.indexOf(o);
+  if(e.target.checked&&i<0)WV.sel.push(o);else if(!e.target.checked&&i>=0)WV.sel.splice(i,1);
+  wvSync();
+});
+$('wv-foot').addEventListener('click',e=>{const b=e.target.closest('#wv-ok');if(b&&b.getAttribute('aria-disabled')!=='true')wvDone()});
+$('wv-back').addEventListener('click',()=>{WV.svc=null;wvView()});
+$('wv-x').addEventListener('click',wvClose);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!wv.hidden)wvClose()});
+
+async function ask(){
+  const st=step();await bot(typeof st.q==='function'?st.q(S.data):st.q);controls();
+  if(st.t==='wv'&&S.mode==='order')setTimeout(()=>{if(step()&&step().t==='wv'&&!busy)wvOpen()},350);
+}
+async function answerSvc(svc,desc){
+  const st=step();if(!st||st.t!=='wv')return;
+  me(`${svc}: ${desc}`);
+  S.data.svc=svc;S.data.desc=desc;S.i++;
+  return ask();
+}
+async function answer(v){
+  v=String(v).trim();if(!v||busy)return;
+  const st=step();if(!st)return;
+  me(v);inp.value='';
+  if(st.k==='svc'&&v===WORK){S.mode='worker';S.i=0;return ask()}
+  if(S.mode==='cfg'){
+    const n=normNum(v);
+    if(!n){await bot('Ese número no es válido. Escríbelo con 10 dígitos, por ejemplo 2821037516.');controls();return}
+    num=n;try{localStorage.setItem('sd-num',n)}catch(e){}
+    const r=S.ret||{mode:null,i:0};S.mode=r.mode;S.i=r.i;S.ret=null;
+    await bot('Listo, WhatsApp de la central guardado ✅');
+    inp.value=r.inp||'';
+    if(S.mode==='done'){controls();return}
+    return S.mode?ask():start();
+  }
+  S.data[st.k]=v;S.i++;
+  if(S.i<FL[S.mode].length)return ask();
+  S.kind=S.mode==='worker'?'worker':'order';S.mode='done';
+  const d=S.data;
+  const lines=S.kind==='worker'?`Nombre: ${d.wn}\nOficio: ${d.wo}\nExperiencia y zona: ${d.we}`:`Servicio: ${d.svc}\nTrabajo: ${d.desc}\nNombre: ${d.nombre}\nDirección: ${d.dir}\nCuándo: ${d.cuando}\nPago: ${d.pago}`;
+  await bot(lines,{s:1,h:S.kind==='worker'?'Tu registro':'Tu pedido'});
+  await bot(num?(S.kind==='worker'?'Toca el botón naranja para enviarnos tu registro por WhatsApp. ¡Gracias!':'Listo. Toca el botón naranja para mandarnos tu pedido por WhatsApp. Ahí te confirmamos quién va, cuánto cuesta y a qué hora. Después, mándanos tu ubicación 📍 en ese mismo chat.'):'Todo listo, pero falta configurar el WhatsApp de la central para poder enviarlo.');
+  controls();
+}
+async function start(){
+  S={mode:'order',i:0,data:{},log:[{f:'day',t:'Hoy'}],ret:null};renderAll();
+  await bot('¡Hola! 👋 Soy el asistente de Torito Chambitas. Te ayudo a pedir un trabajo a domicilio en Perote.');
+  await ask();
+}
+async function openCfg(){if(busy||S.mode==='cfg')return;wvClose();S.ret={mode:S.mode,i:S.i,inp:inp.value};inp.value='';S.mode='cfg';S.i=0;await ask()}
+async function back(){
+  if(busy)return;let k=0;
+  if(S.mode==='done'){S.mode=S.kind;S.i=FL[S.mode].length-1;k=4}
+  else if(S.mode==='worker'&&S.i===0){S.mode='order';S.i=0;k=3}
+  else if(S.i>0&&(S.mode==='order'||S.mode==='worker')){S.i--;k=3}
+  else return;
+  S.log.splice(-k,k);
+  const key=FL[S.mode][S.i].k;delete S.data[key];if(key==='svc')delete S.data.desc;
+  inp.value='';renderAll();snap();await ask();
+}
+function reset(){
+  if(!resetArm&&!S.sent){resetArm=true;controls();setTimeout(()=>{resetArm=false;if(S.mode==='done'&&!busy)controls()},3000);return}
+  resetArm=false;start();
+}
+qr.addEventListener('click',e=>{
+  if(e.target.closest('a[data-send]')){
+    setTimeout(async()=>{if(S.mode!=='done'||S.sent||busy)return;S.sent=true;snap();await bot(S.kind==='worker'?'Registro enviado ✅ Te respondemos por WhatsApp.':'Pedido enviado ✅ Te respondemos por WhatsApp para confirmar quién va, cuánto cuesta y a qué hora. No olvides mandarnos tu ubicación 📍 en ese chat.');controls()},600);
+    return;
+  }
+  const t=e.target.closest('button');if(!t)return;
+  if(t.getAttribute('aria-disabled')==='true')return;
+  const a=t.dataset.act;
+  if(a==='wv')return wvOpen();
+  if(a==='cfg')return openCfg();
+  if(a==='back')return back();
+  if(a==='reset')return reset();
+  if(t.dataset.v!==undefined)answer(t.dataset.v);
+});
+bar.addEventListener('submit',e=>{e.preventDefault();answer(inp.value)});
+$('cfg').addEventListener('click',openCfg);
+
+function boot(d){
+  let s=d&&d.log&&d.log.length?d:null;
+  if(!s){try{const j=JSON.parse(sessionStorage.getItem('sd-S')||'null');if(j&&j.log&&j.log.length)s=j}catch(e){}}
+  if(s){S=s;renderAll();controls()}else start();
+}
+const hot=window.claude?.hot;
+if(hot?.ready)hot.ready(d=>boot(d));else boot(null);
+</script>
+</body>
+</html>
