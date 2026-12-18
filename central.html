@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Central · Torito Chambitas</title>
+<style>
+:root{--o:#cc4309;--r:#b3121f;--ink:#241c17;--bg:#fff6ee;--mute:#6f645c;--line:#f0dfd2;--grad:linear-gradient(135deg,#cc4309,#b3121f);--sh:0 2px 10px rgba(90,40,15,.10)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:720px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.hd{background:var(--grad);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 12px 16px 16px;border-radius:0 0 26px 26px;box-shadow:0 8px 20px rgba(179,18,31,.25);display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+.hd .av{width:46px;height:46px;border-radius:15px;background:#fff;color:var(--o);display:grid;place-items:center;font-weight:900;font-size:1.4rem}
+.hd .t{flex:1;min-width:0}.hd b{display:block;font-size:1.1rem}.hd small{opacity:.95;font-size:.82rem;word-break:break-all}
+.hd button{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:99px;padding:10px 14px;min-height:44px;cursor:pointer;font-weight:600}
+.hd button[hidden]{display:none}
+.tabs{display:flex;gap:8px;padding:14px 14px 6px}
+.tab{flex:1;min-height:46px;border:1.5px solid #f2c4aa;background:#fff;border-radius:14px;font-weight:700;color:var(--o);cursor:pointer}
+.tab[aria-pressed=true]{background:var(--grad);color:#fff;border-color:transparent}
+.badge{display:inline-block;min-width:22px;padding:1px 7px;border-radius:99px;background:#fff;color:var(--r);font-size:.8rem;margin-left:6px}
+.tab:not([aria-pressed=true]) .badge{background:var(--o);color:#fff}
+.fl{display:flex;gap:8px;padding:6px 14px;flex-wrap:wrap}
+.fl button{min-height:40px;padding:6px 14px;border-radius:99px;border:1.5px solid #e3d6cc;background:#fff;color:var(--mute);font-weight:600;cursor:pointer}
+.fl button[aria-pressed=true]{border-color:var(--o);color:var(--o);background:#fff1e8}
+main{padding:6px 14px 40px;display:flex;flex-direction:column;gap:12px}
+.card{background:#fff;border-radius:20px;padding:16px;box-shadow:var(--sh);border-left:6px solid #d9cfc7}
+.card.nuevo{border-left-color:var(--r)}.card.asignado{border-left-color:#d98a00}.card.camino{border-left-color:#1565c0}.card.terminado{border-left-color:#2e7d32}.card.cancelado{opacity:.6}
+.card.flash{animation:fl 1.6s ease-out 1}
+@keyframes fl{0%{box-shadow:0 0 0 0 rgba(204,67,9,.7)}100%{box-shadow:0 0 0 18px rgba(204,67,9,0)}}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:6px}
+.svc{font-weight:800;font-size:1.1rem}.time{color:var(--mute);font-size:.82rem;white-space:nowrap}
+.job{margin:2px 0 8px;font-weight:600}
+.row{font-size:.95rem;margin:2px 0;color:#3b322c}.row span{color:var(--mute)}
+.st{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}
+.st button{min-height:40px;padding:6px 12px;border-radius:99px;border:1.5px solid #e3d6cc;background:#fff;font-size:.88rem;font-weight:600;cursor:pointer;color:var(--mute)}
+.st button[aria-pressed=true]{background:var(--o);border-color:var(--o);color:#fff}
+select,input{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff9f4;outline:none}
+select:focus,input:focus{border-color:var(--o)}
+.act{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 16px;border-radius:14px;border:0;background:var(--grad);color:#fff;font-weight:700;text-decoration:none;cursor:pointer;flex:1}
+.btn.soft{background:#fff;border:1.5px solid #e3d6cc;color:var(--mute)}.btn.ok{background:#2e7d32}.btn.no{background:#fff;border:1.5px solid #e9b4b8;color:var(--r)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.78rem;font-weight:700;background:#fff1e8;color:var(--o)}
+.pill.pen{background:#fff3d6;color:#8a5a00}.pill.apr{background:#e3f4e3;color:#1e6b22}.pill.rec{background:#eee;color:#666}
+.empty{text-align:center;color:var(--mute);padding:34px 10px}
+.login{margin:auto;text-align:center;padding:40px 24px}.login h1{font-size:1.4rem;margin:0 0 8px}.login p{color:var(--mute);margin:0 0 22px}
+.form{display:grid;gap:8px}
+.err{color:var(--r);font-weight:600;padding:0 14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd"><div class="av">T</div><div class="t"><b>Central · Torito Chambitas</b><small id="who">Pedidos de servicios a domicilio</small></div><button id="out" hidden>Salir</button></div>
+  <div id="app"></div>
+</div>
+<script src="firebase-config.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const OFICIOS=['Plomería','Electricidad','Limpieza','Pintura','Cerrajería','Albañilería','Carpintería','Jardinería','Electrodomésticos','Fletes y mudanzas','Cómputo / TV','Otro'];
+const EST=[['nuevo','Nuevo'],['asignado','Asignado'],['camino','En camino'],['terminado','Terminado'],['cancelado','Cancelado']];
+let db,auth,user=null,O=[],P=[],tab='p',filt='act',first=true,actx=null,unsubs=[],err='';
+const app=$('app');
+
+function norm(v){let d=String(v||'').replace(/\D/g,'');d=d.replace(/^(521|52|044|045)(?=\d{10}$)/,'');return /^[1-9]\d{9}$/.test(d)?d:''}
+function ago(ts){if(!ts||!ts.toDate)return 'ahora';const m=Math.max(0,Math.round((Date.now()-ts.toDate().getTime())/60000));if(m<1)return 'ahora';if(m<60)return 'hace '+m+' min';const h=Math.floor(m/60);if(h<24)return 'hace '+h+' h';return ts.toDate().toLocaleDateString('es-MX',{day:'numeric',month:'short'})}
+function beep(){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);o.frequency.value=880;g.gain.setValueAtTime(.25,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.6);o.start();o.stop(actx.currentTime+.6)}catch(e){}}
+function load(u){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('No se pudo cargar '+u));document.head.appendChild(s)})}
+
+async function init(){
+  if(!window.FB_CONFIG||!FB_CONFIG.projectId){app.innerHTML='<div class="login"><h1>Falta configurar Firebase</h1><p>Abre <b>firebase-config.js</b> y pega la configuración de tu proyecto de Firebase.</p></div>';return}
+  try{
+    const v='10.12.2';
+    await load(`https://www.gstatic.com/firebasejs/${v}/firebase-app-compat.js`);
+    await Promise.all([load(`https://www.gstatic.com/firebasejs/${v}/firebase-auth-compat.js`),load(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore-compat.js`)]);
+    firebase.initializeApp(FB_CONFIG);auth=firebase.auth();db=firebase.firestore();
+    auth.onAuthStateChanged(u=>{user=u;start()});
+  }catch(e){app.innerHTML='<div class="login"><h1>No se pudo conectar</h1><p>'+esc(e.message)+'</p></div>'}
+}
+const isAdmin=()=>user&&user.email&&(window.ADMINS||[]).map(s=>s.toLowerCase()).includes(user.email.toLowerCase());
+
+function start(){
+  unsubs.forEach(f=>f());unsubs=[];first=true;
+  $('out').hidden=!user;$('who').textContent=user?user.email:'Pedidos de servicios a domicilio';
+  if(!user){app.innerHTML='<div class="login"><h1>Entrar a la central</h1><p>Inicia sesión con la cuenta de Google autorizada.</p><button class="btn" id="in" style="max-width:320px;margin:auto">Entrar con Google</button><div class="err" id="e">'+esc(err)+'</div></div>';$('in').onclick=signIn;return}
+  if(!isAdmin()){app.innerHTML='<div class="login"><h1>Sin acceso</h1><p>La cuenta '+esc(user.email)+' no está autorizada.</p></div>';return}
+  let n=0;const ready=()=>{if(++n===2)first=false};
+  unsubs.push(db.collection('pedidos').orderBy('creado','desc').limit(200).onSnapshot(s=>{
+    if(!first)s.docChanges().forEach(c=>{if(c.type==='added'&&!c.doc.metadata.hasPendingWrites){beep();flashId=c.doc.id}});
+    O=s.docs.map(d=>Object.assign({id:d.id},d.data()));render();if(n<2)ready()},e=>{err=e.message;render()}));
+  unsubs.push(db.collection('profesionales').orderBy('creado','desc').limit(300).onSnapshot(s=>{P=s.docs.map(d=>Object.assign({id:d.id},d.data()));render();if(n<2)ready()},e=>{err=e.message;render()}));
+}
+let flashId=null;
+async function signIn(){
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  err='';const p=new firebase.auth.GoogleAuthProvider();
+  try{await auth.signInWithPopup(p)}catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'){auth.signInWithRedirect(p)}else{err=e.message;start()}}
+}
+$('out').onclick=()=>auth&&auth.signOut();
+document.addEventListener('click',()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}},{once:true});
+
+function render(){
+  if(!user||!isAdmin())return;
+  const nuevos=O.filter(o=>o.estado==='nuevo').length,pend=P.filter(p=>p.estado==='pendiente').length;
+  document.title=(nuevos?'('+nuevos+') ':'')+'Central · Torito Chambitas';
+  let h=`<div class="tabs"><button class="tab" data-tab="p" aria-pressed="${tab==='p'}">Pedidos${nuevos?`<span class="badge">${nuevos}</span>`:''}</button><button class="tab" data-tab="f" aria-pressed="${tab==='f'}">Profesionales${pend?`<span class="badge">${pend}</span>`:''}</button></div>`;
+  if(err)h+=`<div class="err">${esc(err)}</div>`;
+  h+=tab==='p'?viewO():viewP();
+  const sc=app.scrollTop;app.innerHTML=h;
+  if(flashId){const el=app.querySelector(`[data-id="${flashId}"]`);if(el)el.classList.add('flash');flashId=null}
+}
+function viewO(){
+  const f={act:o=>o.estado==='nuevo'||o.estado==='asignado'||o.estado==='camino',fin:o=>o.estado==='terminado'||o.estado==='cancelado',all:()=>true}[filt];
+  const L=O.filter(f);
+  let h=`<div class="fl">${[['act','Activos'],['fin','Cerrados'],['all','Todos']].map(([k,t])=>`<button data-f="${k}" aria-pressed="${filt===k}">${t}</button>`).join('')}</div><main>`;
+  if(!L.length)h+='<div class="empty">No hay pedidos aquí todavía.</div>';
+  const apr=P.filter(p=>p.estado==='aprobado');
+  h+=L.map(o=>{
+    const match=apr.filter(p=>(p.oficio||'').toLowerCase()===(o.svc||'').toLowerCase()),rest=apr.filter(p=>!match.includes(p));
+    const opt=p=>`<option value="${esc(p.id)}"${o.asignado&&o.asignado.id===p.id?' selected':''}>${esc(p.nombre)} · ${esc(p.oficio)}</option>`;
+    const asg=o.asignado,tel=asg&&norm(asg.tel);
+    const msg=`Hola ${asg?asg.nombre:''}, tienes un trabajo de Torito Chambitas:\nServicio: ${o.svc}\nTrabajo: ${o.desc}\nCliente: ${o.nombre}\nDirección: ${o.dir}\nCuándo: ${o.cuando}\nPago: ${o.pago}`;
+    return `<div class="card ${esc(o.estado)}" data-id="${esc(o.id)}"><div class="top"><div class="svc">${esc(o.svc)}</div><div class="time">${ago(o.creado)}</div></div>
+    <div class="job">${esc(o.desc)}</div>
+    <div class="row"><span>Cliente:</span> ${esc(o.nombre)}</div><div class="row"><span>Dirección:</span> ${esc(o.dir)}</div><div class="row"><span>Cuándo:</span> ${esc(o.cuando)}</div><div class="row"><span>Pago:</span> ${esc(o.pago)}</div>
+    <div class="st">${EST.map(([k,t])=>`<button data-est="${k}" data-oid="${esc(o.id)}" aria-pressed="${o.estado===k}">${t}</button>`).join('')}</div>
+    <select data-asg="${esc(o.id)}" aria-label="Asignar profesional"><option value="">Asignar profesional…</option>${match.length?`<optgroup label="${esc(o.svc)}">${match.map(opt).join('')}</optgroup>`:''}${rest.length?`<optgroup label="Otros">${rest.map(opt).join('')}</optgroup>`:''}</select>
+    ${asg?`<div class="act">${tel?`<a class="btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/52${tel}?text=${encodeURIComponent(msg)}">Avisar a ${esc(asg.nombre)}</a>`:''}</div>`:''}</div>`}).join('');
+  return h+'</main>';
+}
+function viewP(){
+  let h='<main>';
+  h+=`<div class="card"><div class="svc" style="margin-bottom:8px">Agregar profesional</div><div class="form"><input id="pn" placeholder="Nombre" maxlength="80"><select id="po">${OFICIOS.map(o=>`<option>${esc(o)}</option>`).join('')}</select><input id="pt" placeholder="WhatsApp (10 dígitos)" inputmode="numeric" maxlength="16"><input id="pe" placeholder="Experiencia y zona (opcional)" maxlength="160"><button class="btn" data-addp="1">Agregar</button></div></div>`;
+  if(!P.length)h+='<div class="empty">Todavía no hay profesionales.</div>';
+  const ord={pendiente:0,aprobado:1,rechazado:2};
+  h+=[...P].sort((a,b)=>(ord[a.estado]||0)-(ord[b.estado]||0)).map(p=>{
+    const tel=norm(p.tel),cls=p.estado==='aprobado'?'apr':p.estado==='rechazado'?'rec':'pen';
+    return `<div class="card"><div class="top"><div class="svc">${esc(p.nombre)}</div><span class="pill ${cls}">${esc(p.estado)}</span></div><div class="job">${esc(p.oficio)}</div><div class="row"><span>Experiencia:</span> ${esc(p.exp||'—')}</div><div class="row"><span>WhatsApp:</span> ${esc(p.tel||'—')}</div>
+    <div class="act">${p.estado!=='aprobado'?`<button class="btn ok" data-pst="aprobado" data-pid="${esc(p.id)}">Aprobar</button>`:''}${p.estado!=='rechazado'?`<button class="btn no" data-pst="rechazado" data-pid="${esc(p.id)}">Rechazar</button>`:''}${tel?`<a class="btn soft" target="_blank" rel="noopener noreferrer" href="https://wa.me/52${tel}">WhatsApp</a>`:''}<button class="btn soft" data-pdel="${esc(p.id)}">Eliminar</button></div></div>`}).join('');
+  return h+'</main>';
+}
+app.addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;
+  try{
+    if(t.dataset.tab){tab=t.dataset.tab;render()}
+    else if(t.dataset.f){filt=t.dataset.f;render()}
+    else if(t.dataset.est){await db.collection('pedidos').doc(t.dataset.oid).update({estado:t.dataset.est,actualizado:firebase.firestore.FieldValue.serverTimestamp()})}
+    else if(t.dataset.pst){await db.collection('profesionales').doc(t.dataset.pid).update({estado:t.dataset.pst})}
+    else if(t.dataset.pdel){if(confirm('¿Eliminar este profesional?'))await db.collection('profesionales').doc(t.dataset.pdel).delete()}
+    else if(t.dataset.addp){
+      const n=$('pn').value.trim(),tel=norm($('pt').value);
+      if(!n||!tel){alert('Escribe el nombre y un WhatsApp de 10 dígitos.');return}
+      await db.collection('profesionales').add({nombre:n,oficio:$('po').value,exp:$('pe').value.trim()||'—',tel,estado:'aprobado',creado:firebase.firestore.FieldValue.serverTimestamp()});
+    }
+  }catch(x){err=x.message;render()}
+});
+app.addEventListener('change',async e=>{
+  const s=e.target.closest('select[data-asg]');if(!s)return;
+  const o=O.find(x=>x.id===s.dataset.asg);if(!o)return;
+  try{
+    if(!s.value){await db.collection('pedidos').doc(o.id).update({asignado:firebase.firestore.FieldValue.delete(),estado:'nuevo'});return}
+    const p=P.find(x=>x.id===s.value);if(!p)return;
+    await db.collection('pedidos').doc(o.id).update({asignado:{id:p.id,nombre:p.nombre,tel:p.tel},estado:o.estado==='nuevo'?'asignado':o.estado,actualizado:firebase.firestore.FieldValue.serverTimestamp()});
+  }catch(x){err=x.message;render()}
+});
+init();
+</script>
+</body>
+</html>

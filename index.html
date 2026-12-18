@@ -108,6 +108,7 @@ button,input,textarea{font:inherit;color:inherit}
   </div>
 </div>
 
+<script src="firebase-config.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -153,7 +154,8 @@ const FL={
  worker:[
   {k:'wn',q:'¡Qué bueno! Vamos a registrarte. ¿Cuál es tu nombre completo?',t:'text',ph:'Tu nombre completo',max:60},
   {k:'wo',q:'¿Cuál es tu oficio?',t:'chips',o:()=>SERV},
-  {k:'we',q:'¿Cuántos años de experiencia tienes y en qué zonas trabajas?',t:'text',ph:'Ej. 8 años, Perote y Totalco',max:120}
+  {k:'we',q:'¿Cuántos años de experiencia tienes y en qué zonas trabajas?',t:'text',ph:'Ej. 8 años, Perote y Totalco',max:120},
+  {k:'wt',q:'¿Cuál es tu número de WhatsApp para avisarte de trabajos? (10 dígitos)',t:'text',ph:'Ej. 2821234567',im:'numeric',max:16}
  ],
  cfg:[{k:'num',q:'Escribe el WhatsApp de la central (10 dígitos). Ahí llegarán los pedidos.',t:'text',ph:'Ej. 2821037516',im:'numeric',max:16}]
 };
@@ -179,9 +181,19 @@ async function bot(t,extra){busy=true;controls();typing(true);await sleep(480);t
 function me(t){const m={f:'me',t};S.log.push(m);addB(m);snap()}
 new ResizeObserver(toEnd).observe(chat);
 
+let FBP=null;
+function fbLoad(){
+  if(FBP)return FBP;
+  const c=window.FB_CONFIG;
+  if(!c||!c.projectId)return FBP=Promise.reject(new Error('sin configuración'));
+  const ld=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  FBP=ld('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js').then(()=>ld('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js')).then(()=>{if(!firebase.apps.length)firebase.initializeApp(c);return firebase.firestore()});
+  return FBP;
+}
+function saveRemote(col,obj){return fbLoad().then(db=>db.collection(col).add(Object.assign({},obj,{creado:firebase.firestore.FieldValue.serverTimestamp()}))).catch(e=>console.warn('central:',e&&e.message))}
 function wa(text){return 'https://wa.me/52'+num+'?text='+encodeURIComponent(wf(text))}
 function orderText(d){return `*Torito Chambitas - Pedido de servicio a domicilio*\nServicio: ${cl(d.svc)}\nNombre: ${cl(d.nombre)}\nDirección: ${cl(d.dir)}\nTrabajo: ${cl(d.desc)}\nCuándo: ${cl(d.cuando)}\nPago: ${cl(d.pago)}\nTe mando mi ubicación por WhatsApp a continuación`}
-function workerText(d){return `*Quiero trabajar con Torito Chambitas*\nNombre: ${cl(d.wn)}\nOficio: ${cl(d.wo)}\nExperiencia y zona: ${cl(d.we)}`}
+function workerText(d){return `*Quiero trabajar con Torito Chambitas*\nNombre: ${cl(d.wn)}\nOficio: ${cl(d.wo)}\nExperiencia y zona: ${cl(d.we)}\nWhatsApp: ${cl(d.wt)}`}
 const step=()=>S.mode&&FL[S.mode]?FL[S.mode][S.i]:null;
 const chip=(label,cls,attrs)=>`<button type="button" class="c ${cls||''}" ${attrs||''}>${esc(label)}</button>`;
 
@@ -290,11 +302,12 @@ async function answer(v){
     if(S.mode==='done'){controls();return}
     return S.mode?ask():start();
   }
+  if(st.k==='wt'){const n=normNum(v);if(!n){await bot('Ese número no es válido. Escríbelo con 10 dígitos, por ejemplo 2821234567.');controls();return}v=n}
   S.data[st.k]=v;S.i++;
   if(S.i<FL[S.mode].length)return ask();
   S.kind=S.mode==='worker'?'worker':'order';S.mode='done';
   const d=S.data;
-  const lines=S.kind==='worker'?`Nombre: ${d.wn}\nOficio: ${d.wo}\nExperiencia y zona: ${d.we}`:`Servicio: ${d.svc}\nTrabajo: ${d.desc}\nNombre: ${d.nombre}\nDirección: ${d.dir}\nCuándo: ${d.cuando}\nPago: ${d.pago}`;
+  const lines=S.kind==='worker'?`Nombre: ${d.wn}\nOficio: ${d.wo}\nExperiencia y zona: ${d.we}\nWhatsApp: ${d.wt}`:`Servicio: ${d.svc}\nTrabajo: ${d.desc}\nNombre: ${d.nombre}\nDirección: ${d.dir}\nCuándo: ${d.cuando}\nPago: ${d.pago}`;
   await bot(lines,{s:1,h:S.kind==='worker'?'Tu registro':'Tu pedido'});
   await bot(num?(S.kind==='worker'?'Toca el botón naranja para enviarnos tu registro por WhatsApp. ¡Gracias!':'Listo. Toca el botón naranja para mandarnos tu pedido por WhatsApp. Ahí te confirmamos quién va, cuánto cuesta y a qué hora. Después, mándanos tu ubicación 📍 en ese mismo chat.'):'Todo listo, pero falta configurar el WhatsApp de la central para poder enviarlo.');
   controls();
@@ -321,6 +334,7 @@ function reset(){
 }
 qr.addEventListener('click',e=>{
   if(e.target.closest('a[data-send]')){
+    if(!S.saved){S.saved=true;const d=S.data;saveRemote(S.kind==='worker'?'profesionales':'pedidos',S.kind==='worker'?{nombre:cl(d.wn),oficio:cl(d.wo),exp:cl(d.we),tel:d.wt,estado:'pendiente'}:{svc:cl(d.svc),desc:cl(d.desc),nombre:cl(d.nombre),dir:cl(d.dir),cuando:cl(d.cuando),pago:cl(d.pago),estado:'nuevo'})}
     setTimeout(async()=>{if(S.mode!=='done'||S.sent||busy)return;S.sent=true;snap();await bot(S.kind==='worker'?'Registro enviado ✅ Te respondemos por WhatsApp.':'Pedido enviado ✅ Te respondemos por WhatsApp para confirmar quién va, cuánto cuesta y a qué hora. No olvides mandarnos tu ubicación 📍 en ese chat.');controls()},600);
     return;
   }
@@ -341,6 +355,7 @@ function boot(d){
   if(!s){try{const j=JSON.parse(sessionStorage.getItem('sd-S')||'null');if(j&&j.log&&j.log.length)s=j}catch(e){}}
   if(s){S=s;renderAll();controls()}else start();
 }
+if(window.FB_CONFIG)fbLoad().catch(()=>{});
 const hot=window.claude?.hot;
 if(hot?.ready)hot.ready(d=>boot(d));else boot(null);
 </script>
