@@ -63,7 +63,10 @@ select:focus,input:focus{border-color:var(--o)}
   <div class="hd"><div class="av"><img src="icons/icon-192.png" alt="" width="46" height="46"></div><div class="t"><b>Central · Torito Chambitas</b><small id="who">Pedidos de servicios a domicilio</small></div><button id="out" hidden>Salir</button></div>
   <div id="app"></div>
 </div>
-<script src="firebase-config.js"></script>
+<script src="firebase-config.js?v=3"></script>
+<script>/* Respaldo por si el navegador guardó una versión vieja de firebase-config.js */
+window.FB_CONFIG=(window.FB_CONFIG&&window.FB_CONFIG.projectId)?window.FB_CONFIG:{apiKey:"AIzaSyA4vdGjapN8HM2AS6_HFfFkzcHskFqt6kE",authDomain:"torito-chambitas.firebaseapp.com",projectId:"torito-chambitas",storageBucket:"torito-chambitas.firebasestorage.app",messagingSenderId:"369249542362",appId:"1:369249542362:web:af744100fbd17879d545e3"};
+window.ADMINS=window.ADMINS||["toritodeliveryperote@gmail.com"];</script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
