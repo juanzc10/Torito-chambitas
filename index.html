@@ -280,7 +280,7 @@ function wvView(){
     $('wv-t').textContent=WV.svc;
     body.innerHTML=`<p class="wv-q">${opts.length?'¿Qué trabajo necesitas?':'Cuéntanos qué necesitas'}</p><p class="wv-s">${opts.length?'Toca todas las opciones que apliquen.':'Describe el trabajo con tus palabras.'}</p>`
      +opts.map((o,i)=>{const z=pz(WV.svc,o);return `<label class="jr"><input type="checkbox" data-j="${i}"${WV.sel.includes(o)?' checked':''}><span>${esc(o)}</span>${z?`<em class="pz">${esc(z)}</em>`:''}</label>`}).join('')
-     +(opts.length?'<p class="pz-note">Precios de mano de obra, el material va aparte. El profesional te confirma el precio al ver el trabajo.</p>':'')
+     +(opts.length?'<p class="pz-note">Precios de mano de obra, el material va aparte. El profesional te confirma el precio al ver el trabajo. Visita de diagnóstico desde $150, se descuenta si aceptas el trabajo.</p>':'')
      +`<textarea class="wv-x" id="wv-xt" maxlength="160" placeholder="${opts.length?'¿Algo más? Escríbelo aquí (opcional)':'Describe el trabajo…'}" aria-label="Detalle del trabajo">${esc(WV.x)}</textarea>`;
     foot.innerHTML='<button type="button" id="wv-ok"></button>';wvSync();body.scrollTop=0;
   }
