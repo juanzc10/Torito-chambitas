@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Torito Chambitas</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#cc4309">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chambitas">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://*.googleapis.com https://*.firebaseio.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="claude:search" content="Torito Chambitas, versión conversación: app web móvil que funciona como un chat tipo WhatsApp. El asistente abre una ventana de catálogo a pantalla completa donde el cliente elige el servicio a domicilio que necesita en Perote (plomería, electricidad, limpieza y más) y marca los trabajos específicos; luego pregunta nombre, dirección, horario y pago, arma el resumen y lo envía por WhatsApp a la central. También permite a profesionales registrarse y corregir respuestas. Diseño naranja y rojo con los colores de Torito, tarjetas de servicios con íconos, barra de progreso y botones con degradado.">
@@ -20,6 +28,7 @@ button,input,textarea{font:inherit;color:inherit}
 <style>
 .app{max-width:520px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--bg);box-shadow:0 0 40px rgba(0,0,0,.18);position:relative;overflow:hidden}
 .hd{background:var(--grad);color:#fff;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 12px) 8px 20px 16px;flex:none;border-radius:0 0 26px 26px;box-shadow:0 8px 20px rgba(179,18,31,.25);position:relative;z-index:2}
+.av img{width:100%;height:100%;border-radius:inherit;display:block}
 .av{width:48px;height:48px;border-radius:16px;background:#fff;color:var(--o);display:grid;place-items:center;font-weight:900;font-size:1.5rem;flex:none;box-shadow:0 3px 8px rgba(0,0,0,.18)}
 .hd .t{flex:1;min-width:0}
 .hd b{display:block;font-size:1.15rem;line-height:1.15;letter-spacing:.2px}
@@ -44,7 +53,7 @@ button,input,textarea{font:inherit;color:inherit}
 .sum b{display:block;margin-bottom:4px;color:var(--o);font-size:1.05rem}
 </style>
 <div class="app" id="app">
-  <div class="hd"><div class="av">T</div><div class="t"><b>Torito Chambitas</b><small>Servicios a domicilio · Perote</small></div><button id="cfg" hidden aria-label="Configurar WhatsApp de la central" title="Configuración">⚙</button><div class="prog" aria-hidden="true"><i id="pr"></i></div></div>
+  <div class="hd"><div class="av"><img src="icons/icon-192.png" alt="" width="46" height="46"></div><div class="t"><b>Torito Chambitas</b><small>Servicios a domicilio · Perote</small></div><button id="cfg" hidden aria-label="Configurar WhatsApp de la central" title="Configuración">⚙</button><div class="prog" aria-hidden="true"><i id="pr"></i></div></div>
   <div class="chat" id="chat" role="log" aria-live="polite" aria-relevant="additions"></div>
 
   <style>
