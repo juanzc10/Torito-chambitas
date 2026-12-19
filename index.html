@@ -22,6 +22,7 @@ html,body{height:100%}
 body{margin:0;background:#e9ddd3;color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 button,input,textarea{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.c:focus-visible,.sc:focus-visible,.hd button:focus-visible,.bar button:focus-visible,.wv-hd button:focus-visible,.wv-foot button:focus-visible,.jr input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 </style>
 </head>
 <body>
@@ -115,7 +116,7 @@ button,input,textarea{font:inherit;color:inherit}
 .wv-x{width:100%;min-height:90px;border:1.5px solid var(--line);border-radius:16px;padding:13px 16px;font-size:1rem;background:#fff;resize:vertical;outline:none;margin-top:6px;box-shadow:var(--sh)}
 .wv-x:focus{border-color:var(--o);box-shadow:0 0 0 3px rgba(204,67,9,.18)}
 </style>
-  <div class="wv" id="wv" role="dialog" aria-modal="true" aria-labelledby="wv-t" hidden>
+  <div class="wv" id="wv" role="dialog" aria-modal="true" aria-labelledby="wv-t" hidden tabindex="-1">
     <div class="wv-hd"><button id="wv-back" aria-label="Volver" hidden>←</button><b id="wv-t">Elige un servicio</b><button id="wv-x" aria-label="Cerrar">✕</button></div>
     <div class="wv-body" id="wv-body"></div>
     <div class="wv-foot" id="wv-foot"></div>
@@ -227,7 +228,7 @@ function fbLoad(){
 }
 function saveRemote(col,obj){return fbLoad().then(db=>db.collection(col).add(Object.assign({},obj,{creado:firebase.firestore.FieldValue.serverTimestamp()}))).catch(e=>console.warn('central:',e&&e.message))}
 function wa(text){return 'https://wa.me/52'+num+'?text='+encodeURIComponent(wf(text))}
-function orderText(d){return `*Torito Chambitas - Pedido de servicio a domicilio*\nServicio: ${cl(d.svc)}\nNombre: ${cl(d.nombre)}\nDirección: ${cl(d.dir)}\nTrabajo: ${cl(d.desc)}\nCuándo: ${cl(d.cuando)}\nPago: ${cl(d.pago)}\nTe mando mi ubicación por WhatsApp a continuación`}
+function orderText(d){return `*Torito Chambitas - Pedido de servicio a domicilio*\nServicio: ${cl(d.svc)}\nNombre: ${cl(d.nombre)}\nDirección: ${cl(d.dir)}\nTrabajo: ${cl(d.desc)}${d.precio?`\nEstimado de mano de obra: ${cl(d.precio)}`:''}\nCuándo: ${cl(d.cuando)}\nPago: ${cl(d.pago)}\nTe mando mi ubicación por WhatsApp a continuación`}
 function workerText(d){return `*Quiero trabajar con Torito Chambitas*\nNombre: ${cl(d.wn)}\nOficio: ${cl(d.wo)}\nExperiencia y zona: ${cl(d.we)}\nWhatsApp: ${cl(d.wt)}`}
 const step=()=>S.mode&&FL[S.mode]?FL[S.mode][S.i]:null;
 const chip=(label,cls,attrs)=>`<button type="button" class="c ${cls||''}" ${attrs||''}>${esc(label)}</button>`;
@@ -261,8 +262,10 @@ function controls(){
 
 /* ---------- Webview del catálogo ---------- */
 let WV={svc:null,sel:[],q:'',x:''};
-function wvOpen(){if(busy)return;WV={svc:null,sel:[],q:'',x:''};wv.hidden=false;wvView()}
-function wvClose(){wv.hidden=true}
+function wvInert(on){[document.querySelector('.hd'),chat,qr,bar].forEach(el=>{if(el)el.toggleAttribute('inert',on)})}
+function wvFocusables(){return [...wv.querySelectorAll('button,input,textarea,select,a[href],[tabindex]:not([tabindex="-1"])')].filter(el=>!el.hidden&&!el.disabled&&el.offsetParent!==null)}
+function wvOpen(){if(busy)return;WV={svc:null,sel:[],q:'',x:'',opener:document.activeElement};wv.hidden=false;wvInert(true);wvView()}
+function wvClose(restore){wv.hidden=true;wvInert(false);if(restore&&WV.opener&&document.contains(WV.opener))WV.opener.focus({preventScroll:true});WV.opener=null}
 function svcCards(){
   const q=WV.q.trim().toLowerCase();
   const r=SVC.filter(s=>!q||(s.n+' '+s.d+' '+(SUG[s.n]||[]).join(' ')).toLowerCase().includes(q));
@@ -284,6 +287,7 @@ function wvView(){
      +`<textarea class="wv-x" id="wv-xt" maxlength="160" placeholder="${opts.length?'¿Algo más? Escríbelo aquí (opcional)':'Describe el trabajo…'}" aria-label="Detalle del trabajo">${esc(WV.x)}</textarea>`;
     foot.innerHTML='<button type="button" id="wv-ok"></button>';wvSync();body.scrollTop=0;
   }
+  requestAnimationFrame(()=>{const t=WV.svc?$('wv-back'):wv;if(t&&!wv.hidden)t.focus({preventScroll:true})});
 }
 function wvSync(){
   const b=$('wv-ok');if(!b)return;
@@ -296,7 +300,9 @@ function wvDone(){
   const parts=[...WV.sel];if(WV.x.trim())parts.push(WV.x.trim());
   if(!parts.length)return;
   const svc=WV.svc,desc=parts.join(', ');
-  wvClose();answerSvc(svc,desc);
+  const items=WV.sel.map(o=>[o,pz(svc,o)]).filter(a=>a[1]);
+  const precio=items.length?(items.length===1?items[0][1]:items.map(a=>a[0]+': '+a[1]).join(' · ')):'';
+  wvClose();answerSvc(svc,desc,precio);
 }
 $('wv-body').addEventListener('click',e=>{const c=e.target.closest('[data-s]');if(c){WV.svc=c.dataset.s;WV.sel=[];WV.x='';wvView()}});
 $('wv-body').addEventListener('input',e=>{
@@ -311,17 +317,18 @@ $('wv-body').addEventListener('change',e=>{
 });
 $('wv-foot').addEventListener('click',e=>{const b=e.target.closest('#wv-ok');if(b&&b.getAttribute('aria-disabled')!=='true')wvDone()});
 $('wv-back').addEventListener('click',()=>{WV.svc=null;wvView()});
-$('wv-x').addEventListener('click',wvClose);
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!wv.hidden)wvClose()});
+$('wv-x').addEventListener('click',()=>wvClose(true));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!wv.hidden)wvClose(true)});
+wv.addEventListener('keydown',e=>{if(e.key!=='Tab'||wv.hidden)return;const f=wvFocusables();if(!f.length)return;const first=f[0],last=f[f.length-1],a=document.activeElement;if(e.shiftKey&&(a===first||!wv.contains(a))){e.preventDefault();last.focus()}else if(!e.shiftKey&&(a===last||!wv.contains(a))){e.preventDefault();first.focus()}});
 
 async function ask(){
   const st=step();await bot(typeof st.q==='function'?st.q(S.data):st.q);controls();
   if(st.t==='wv'&&S.mode==='order')setTimeout(()=>{if(step()&&step().t==='wv'&&!busy)wvOpen()},350);
 }
-async function answerSvc(svc,desc){
+async function answerSvc(svc,desc,precio){
   const st=step();if(!st||st.t!=='wv')return;
   me(`${svc}: ${desc}`);
-  S.data.svc=svc;S.data.desc=desc;S.i++;
+  S.data.svc=svc;S.data.desc=desc;S.data.precio=precio||'';S.i++;
   return ask();
 }
 async function answer(v){
@@ -344,9 +351,10 @@ async function answer(v){
   if(S.i<FL[S.mode].length)return ask();
   S.kind=S.mode==='worker'?'worker':'order';S.mode='done';
   const d=S.data;
-  const lines=S.kind==='worker'?`Nombre: ${d.wn}\nOficio: ${d.wo}\nExperiencia y zona: ${d.we}\nWhatsApp: ${d.wt}`:`Servicio: ${d.svc}\nTrabajo: ${d.desc}\nNombre: ${d.nombre}\nDirección: ${d.dir}\nCuándo: ${d.cuando}\nPago: ${d.pago}`;
+  const lines=S.kind==='worker'?`Nombre: ${d.wn}\nOficio: ${d.wo}\nExperiencia y zona: ${d.we}\nWhatsApp: ${d.wt}`:`Servicio: ${d.svc}\nTrabajo: ${d.desc}${d.precio?`\nEstimado de mano de obra: ${d.precio}`:''}\nNombre: ${d.nombre}\nDirección: ${d.dir}\nCuándo: ${d.cuando}\nPago: ${d.pago}`;
   await bot(lines,{s:1,h:S.kind==='worker'?'Tu registro':'Tu pedido'});
-  await bot(num?(S.kind==='worker'?'Toca el botón naranja para enviarnos tu registro por WhatsApp. ¡Gracias!':'Listo. Toca el botón naranja para mandarnos tu pedido por WhatsApp. Ahí te confirmamos quién va, cuánto cuesta y a qué hora. Después, mándanos tu ubicación 📍 en ese mismo chat.'):'Todo listo, pero falta configurar el WhatsApp de la central para poder enviarlo.');
+  const nota=d.precio?' Es un estimado de mano de obra; el material va aparte y el profesional confirma el precio al ver el trabajo. Visita de diagnóstico desde $150, se descuenta si aceptas.':'';
+  await bot(num?(S.kind==='worker'?'Toca el botón naranja para enviarnos tu registro por WhatsApp. ¡Gracias!':`Listo.${nota} Toca el botón naranja para mandarnos tu pedido por WhatsApp. Ahí te confirmamos quién va, cuánto cuesta y a qué hora. Después, mándanos tu ubicación 📍 en ese mismo chat.`):'Todo listo, pero falta configurar el WhatsApp de la central para poder enviarlo.');
   controls();
 }
 async function start(){
@@ -363,7 +371,7 @@ async function back(){
   else if(S.i>0&&(S.mode==='order'||S.mode==='worker')){S.i--;k=3}
   else return;
   S.log.splice(-k,k);
-  const key=FL[S.mode][S.i].k;delete S.data[key];if(key==='svc')delete S.data.desc;
+  const key=FL[S.mode][S.i].k;delete S.data[key];if(key==='svc'){delete S.data.desc;delete S.data.precio}
   inp.value='';renderAll();snap();await ask();
 }
 function reset(){
