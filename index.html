@@ -109,6 +109,9 @@ button,input,textarea{font:inherit;color:inherit}
 .jr{display:flex;align-items:center;gap:14px;min-height:58px;background:#fff;border:2px solid transparent;border-radius:16px;padding:8px 16px;margin-bottom:10px;cursor:pointer;font-size:1.02rem;box-shadow:var(--sh)}
 .jr:has(input:checked){border-color:var(--o);background:#fff1e8}
 .jr input{width:24px;height:24px;accent-color:var(--o);flex:none}
+.jr span{flex:1}
+.jr .pz{flex:none;font-size:.82rem;font-weight:700;color:var(--o);text-align:right;white-space:nowrap}
+.pz-note{color:var(--mute);font-size:.82rem;margin:2px 4px 12px}
 .wv-x{width:100%;min-height:90px;border:1.5px solid var(--line);border-radius:16px;padding:13px 16px;font-size:1rem;background:#fff;resize:vertical;outline:none;margin-top:6px;box-shadow:var(--sh)}
 .wv-x:focus{border-color:var(--o);box-shadow:0 0 0 3px rgba(204,67,9,.18)}
 </style>
@@ -154,6 +157,20 @@ const SUG={
  'Fletes y mudanzas':['Mudanza de casa','Mover un mueble','Flete local','Cargar materiales','Flete a otra ciudad','Subir o bajar muebles','Retirar escombro','Entrega de mercancía'],
  'Cómputo / TV':['Computadora lenta','Instalar internet/WiFi','Pantalla o TV','Impresora','Instalar cámaras','Formatear o instalar programas','Recuperar archivos','Instalar TV en pared']
 };
+const PZ={
+ 'Plomería':{'Fuga de agua':400,'Boiler no calienta':300,'Drenaje tapado':500,'Cambiar llave o regadera':250,'Cambiar taza de baño':400,'Instalar boiler':600,'Revisar tinaco o cisterna':400,'Bomba de agua':800},
+ 'Electricidad':{'Sin luz en un cuarto':400,'Instalar contactos':300,'Cambiar apagadores':200,'Instalar lámparas':250,'Revisar el medidor':300,'Cortos o calentamiento':400,'Instalar ventilador':400,'Cableado nuevo':'Cotización'},
+ 'Limpieza':{'Limpieza general':500,'Limpieza profunda':1000,'Después de obra':'Desde $15/m²','Oficina o local':'Desde $150/hora','Lavar muebles o colchones':300,'Vidrios y ventanas':'Desde $150/hora','Cocina y baños':'Desde $150/hora','Limpieza de terreno':'Desde $4/m²'},
+ 'Pintura':{'Pintar una recámara':1200,'Pintar sala o comedor':2000,'Pintar fachada':'Desde $40/m²','Impermeabilizar':'Desde $25/m²','Pintar reja o portón':400,'Resanar paredes':'Desde $40/m²','Retoques':'Cotización','Barnizar madera':'Cotización'},
+ 'Cerrajería':{'Me quedé sin llaves':400,'Cambiar chapa':350,'Copia de llaves':30,'Chapa trabada':300,'Instalar chapa digital':600,'Abrir puerta o portón':400,'Cambiar cerrojo':350,'Llaves de auto':800},
+ 'Albañilería':{'Reparar muro':600,'Colar o aplanar':'Desde $90/m²','Poner piso':'Desde $120/m²','Construir un cuarto':'Cotización','Arreglar goteras':500,'Poner azulejo':'Desde $120/m²','Barda o reja':'Cotización','Remodelar baño':'Cotización'},
+ 'Carpintería':{'Arreglar puerta':300,'Hacer un mueble':'Cotización','Closet o cocina integral':'Cotización','Reparar ventana':300,'Reparar mueble':300,'Instalar repisas':150,'Techo o pérgola':'Cotización','Puerta nueva':600},
+ 'Jardinería':{'Podar árboles':300,'Cortar pasto':200,'Limpiar terreno':'Desde $4/m²','Plantar o diseñar jardín':'Cotización','Instalar riego':'Cotización','Retirar escombro o ramas':'Desde $4/m²','Fumigar plagas':600,'Mantenimiento mensual':600},
+ 'Electrodomésticos':{'Lavadora no funciona':500,'Refri no enfría':700,'Estufa o boiler de gas':300,'Microondas':300,'Aire acondicionado o minisplit':500,'Instalar lavadora':250,'Licuadora o pequeños':300,'Secadora':500},
+ 'Fletes y mudanzas':{'Mudanza de casa':1500,'Mover un mueble':300,'Flete local':300,'Cargar materiales':300,'Flete a otra ciudad':'Desde $15/km','Subir o bajar muebles':200,'Retirar escombro':500,'Entrega de mercancía':300},
+ 'Cómputo / TV':{'Computadora lenta':200,'Instalar internet/WiFi':250,'Pantalla o TV':250,'Impresora':250,'Instalar cámaras':400,'Formatear o instalar programas':400,'Recuperar archivos':500,'Instalar TV en pared':350}
+};
+const pz=(s,o)=>{const v=(PZ[s]||{})[o];return v==null?'':typeof v==='number'?'Desde $'+v.toLocaleString('es-MX'):v};
 const CUANDO=['Hoy lo antes posible','Hoy en la tarde','Mañana','Esta semana','Solo cotización'];
 const PAGO=['Efectivo','Transferencia','Tarjeta / link de pago','Lo veo con el profesional'];
 const WORK='Quiero trabajar con ustedes';
@@ -262,7 +279,8 @@ function wvView(){
     const opts=SUG[WV.svc]||[];
     $('wv-t').textContent=WV.svc;
     body.innerHTML=`<p class="wv-q">${opts.length?'¿Qué trabajo necesitas?':'Cuéntanos qué necesitas'}</p><p class="wv-s">${opts.length?'Toca todas las opciones que apliquen.':'Describe el trabajo con tus palabras.'}</p>`
-     +opts.map((o,i)=>`<label class="jr"><input type="checkbox" data-j="${i}"${WV.sel.includes(o)?' checked':''}><span>${esc(o)}</span></label>`).join('')
+     +opts.map((o,i)=>{const z=pz(WV.svc,o);return `<label class="jr"><input type="checkbox" data-j="${i}"${WV.sel.includes(o)?' checked':''}><span>${esc(o)}</span>${z?`<em class="pz">${esc(z)}</em>`:''}</label>`}).join('')
+     +(opts.length?'<p class="pz-note">Precios de mano de obra, el material va aparte. El profesional te confirma el precio al ver el trabajo.</p>':'')
      +`<textarea class="wv-x" id="wv-xt" maxlength="160" placeholder="${opts.length?'¿Algo más? Escríbelo aquí (opcional)':'Describe el trabajo…'}" aria-label="Detalle del trabajo">${esc(WV.x)}</textarea>`;
     foot.innerHTML='<button type="button" id="wv-ok"></button>';wvSync();body.scrollTop=0;
   }
