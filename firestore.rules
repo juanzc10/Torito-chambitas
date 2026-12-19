@@ -14,7 +14,8 @@ service cloud.firestore {
         && str(request.resource.data.svc, 40) && str(request.resource.data.desc, 400)
         && str(request.resource.data.nombre, 80) && str(request.resource.data.dir, 160)
         && str(request.resource.data.cuando, 60) && str(request.resource.data.pago, 60)
-        && request.resource.data.estado == 'nuevo';
+        && request.resource.data.estado == 'nuevo'
+        && request.resource.data.creado == request.time;
       allow read, update, delete: if admin();
     }
 
@@ -23,7 +24,9 @@ service cloud.firestore {
       allow create: if (request.resource.data.keys().hasOnly(['nombre','oficio','exp','tel','estado','creado'])
           && str(request.resource.data.nombre, 80) && str(request.resource.data.oficio, 60)
           && str(request.resource.data.exp, 160) && str(request.resource.data.tel, 16)
-          && request.resource.data.estado == 'pendiente')
+          && request.resource.data.tel.matches('^[1-9][0-9]{9}$')
+          && request.resource.data.estado == 'pendiente'
+          && request.resource.data.creado == request.time)
         || admin();
       allow read, update, delete: if admin();
     }
