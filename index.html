@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Chambitas">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://*.googleapis.com https://*.firebaseio.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.gstatic.com https://www.google.com; connect-src https://*.googleapis.com https://*.firebaseio.com https://www.google.com; frame-src https://www.google.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="claude:search" content="Torito Chambitas, versión conversación: app web móvil que funciona como un chat tipo WhatsApp. El asistente abre una ventana de catálogo a pantalla completa donde el cliente elige el servicio a domicilio que necesita en Perote (plomería, electricidad, limpieza y más) y marca los trabajos específicos; luego pregunta nombre, dirección, horario y pago, arma el resumen y lo envía por WhatsApp a la central. También permite a profesionales registrarse y corregir respuestas. Diseño naranja y rojo con los colores de Torito, tarjetas de servicios con íconos, barra de progreso y botones con degradado.">
 <style>
@@ -223,7 +223,14 @@ function fbLoad(){
   const c=window.FB_CONFIG;
   if(!c||!c.projectId)return FBP=Promise.reject(new Error('sin configuración'));
   const ld=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-  FBP=ld('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js').then(()=>ld('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js')).then(()=>{if(!firebase.apps.length)firebase.initializeApp(c);return firebase.firestore()});
+  const base='https://www.gstatic.com/firebasejs/10.12.2/',ak=window.APPCHECK_SITE_KEY;
+  FBP=ld(base+'firebase-app-compat.js')
+    .then(()=>Promise.all([ld(base+'firebase-firestore-compat.js'),ak?ld(base+'firebase-app-check-compat.js'):null]))
+    .then(()=>{
+      if(!firebase.apps.length)firebase.initializeApp(c);
+      if(ak&&firebase.appCheck){try{firebase.appCheck().activate(new firebase.appCheck.ReCaptchaV3Provider(ak),true)}catch(e){console.warn('appcheck:',e&&e.message)}}
+      return firebase.firestore();
+    });
   return FBP;
 }
 function saveRemote(col,obj){return fbLoad().then(db=>db.collection(col).add(Object.assign({},obj,{creado:firebase.firestore.FieldValue.serverTimestamp()}))).catch(e=>console.warn('central:',e&&e.message))}

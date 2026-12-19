@@ -10,3 +10,12 @@ window.FB_CONFIG = {
   appId: "1:369249542362:web:af744100fbd17879d545e3"
 };
 window.ADMINS = ["toritodeliveryperote@gmail.com"];
+
+/* App Check (reCAPTCHA v3): protege la escritura a Firestore contra bots/abuso.
+   Pasos para activarlo:
+   1. En la consola de Firebase → App Check → registra la app web con el proveedor
+      reCAPTCHA v3. Google te da una "clave del sitio" (site key) pública.
+   2. Pega esa clave aquí abajo (entre las comillas).
+   3. En App Check → APIs, pon Cloud Firestore en "Exigir" (enforce).
+   Mientras esté vacío, App Check no se activa y la app sigue funcionando igual. */
+window.APPCHECK_SITE_KEY = "";

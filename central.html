@@ -83,10 +83,12 @@ function load(u){return new Promise((ok,no)=>{const s=document.createElement('sc
 async function init(){
   if(!window.FB_CONFIG||!FB_CONFIG.projectId){app.innerHTML='<div class="login"><h1>Falta configurar Firebase</h1><p>Abre <b>firebase-config.js</b> y pega la configuración de tu proyecto de Firebase.</p></div>';return}
   try{
-    const v='10.12.2';
+    const v='10.12.2',ak=window.APPCHECK_SITE_KEY;
     await load(`https://www.gstatic.com/firebasejs/${v}/firebase-app-compat.js`);
-    await Promise.all([load(`https://www.gstatic.com/firebasejs/${v}/firebase-auth-compat.js`),load(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore-compat.js`)]);
-    firebase.initializeApp(FB_CONFIG);auth=firebase.auth();db=firebase.firestore();
+    await Promise.all([load(`https://www.gstatic.com/firebasejs/${v}/firebase-auth-compat.js`),load(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore-compat.js`),ak?load(`https://www.gstatic.com/firebasejs/${v}/firebase-app-check-compat.js`):null]);
+    firebase.initializeApp(FB_CONFIG);
+    if(ak&&firebase.appCheck){try{firebase.appCheck().activate(new firebase.appCheck.ReCaptchaV3Provider(ak),true)}catch(e){console.warn('appcheck:',e&&e.message)}}
+    auth=firebase.auth();db=firebase.firestore();
     auth.onAuthStateChanged(u=>{user=u;start()});
   }catch(e){app.innerHTML='<div class="login"><h1>No se pudo conectar</h1><p>'+esc(e.message)+'</p></div>'}
 }
