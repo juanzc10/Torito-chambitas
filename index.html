@@ -342,7 +342,7 @@ function reset(){
 }
 qr.addEventListener('click',e=>{
   if(e.target.closest('a[data-send]')){
-    if(!S.saved){S.saved=true;const d=S.data;if(S.kind!=='worker')memSave(d);if(allowRemote())saveRemote(S.kind==='worker'?'profesionales':'pedidos',S.kind==='worker'?{nombre:cl(d.wn),oficio:cl(d.wo),exp:cl(d.we),tel:d.wt,estado:'pendiente'}:{svc:cl(d.svc),desc:cl(d.desc),nombre:cl(d.nombre),dir:cl(d.dir),cuando:cl(d.cuando),pago:cl(d.pago),estado:'nuevo'})}
+    if(!S.saved){S.saved=true;const d=S.data;if(S.kind!=='worker')memSave(d);if(allowRemote())saveRemote(S.kind==='worker'?'profesionales':'pedidos',S.kind==='worker'?{nombre:cl(d.wn).slice(0,80),oficio:cl(d.wo).slice(0,60),exp:cl(d.we).slice(0,160),tel:d.wt,estado:'pendiente'}:{svc:cl(d.svc).slice(0,40),desc:cl(d.desc).slice(0,400),nombre:cl(d.nombre).slice(0,80),dir:cl(d.dir).slice(0,160),cuando:cl(d.cuando).slice(0,60),pago:cl(d.pago).slice(0,60),estado:'nuevo'})}
     setTimeout(async()=>{if(S.mode!=='done'||S.sent||busy)return;S.sent=true;snap();await bot(S.kind==='worker'?'Registro enviado ✅ Te respondemos por WhatsApp.':'Pedido enviado ✅ Te respondemos por WhatsApp para confirmar quién va, cuánto cuesta y a qué hora. No olvides mandarnos tu ubicación 📍 en ese chat.');controls()},600);
     return;
   }

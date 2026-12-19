@@ -85,11 +85,11 @@ function start(){
   $('out').hidden=!user;$('who').textContent=user?user.email:'Pedidos de servicios a domicilio';
   if(!user){app.innerHTML='<div class="login"><h1>Entrar a la central</h1><p>Inicia sesión con la cuenta de Google autorizada.</p><button class="btn" id="in" style="max-width:320px;margin:auto">Entrar con Google</button><div class="err" id="e">'+esc(err)+'</div></div>';$('in').onclick=signIn;return}
   if(!isAdmin()){app.innerHTML='<div class="login"><h1>Sin acceso</h1><p>La cuenta '+esc(user.email)+' no está autorizada.</p></div>';return}
-  let n=0;const ready=()=>{if(++n===2)first=false};
+  const got={};const ready=k=>{got[k]=1;if(got.o&&got.p)first=false};
   unsubs.push(db.collection('pedidos').orderBy('creado','desc').limit(200).onSnapshot(s=>{
     if(!first)s.docChanges().forEach(c=>{if(c.type==='added'&&!c.doc.metadata.hasPendingWrites){beep();flashId=c.doc.id}});
-    O=s.docs.map(d=>Object.assign({id:d.id},d.data()));render();if(n<2)ready()},e=>{err=e.message;render()}));
-  unsubs.push(db.collection('profesionales').orderBy('creado','desc').limit(300).onSnapshot(s=>{P=s.docs.map(d=>Object.assign({id:d.id},d.data()));render();if(n<2)ready()},e=>{err=e.message;render()}));
+    O=s.docs.map(d=>Object.assign({id:d.id},d.data()));render();ready('o')},e=>{err=e.message;render()}));
+  unsubs.push(db.collection('profesionales').orderBy('creado','desc').limit(300).onSnapshot(s=>{P=s.docs.map(d=>Object.assign({id:d.id},d.data()));render();ready('p')},e=>{err=e.message;render()}));
 }
 let flashId=null;
 async function signIn(){
