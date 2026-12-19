@@ -132,13 +132,13 @@ function viewO(){
     const match=apr.filter(p=>(p.oficio||'').toLowerCase()===(o.svc||'').toLowerCase()),rest=apr.filter(p=>!match.includes(p));
     const opt=p=>`<option value="${esc(p.id)}"${o.asignado&&o.asignado.id===p.id?' selected':''}>${esc(p.nombre)} · ${esc(p.oficio)}</option>`;
     const asg=o.asignado,tel=asg&&norm(asg.tel);
-    const msg=`Hola ${asg?asg.nombre:''}, tienes un trabajo de Torito Chambitas:\nServicio: ${o.svc}\nTrabajo: ${o.desc}\nCliente: ${o.nombre}\nDirección: ${o.dir}\nCuándo: ${o.cuando}\nPago: ${o.pago}`;
+    const msg=`Hola ${asg?asg.nombre:''}, tienes un posible trabajo de Torito Chambitas:\nServicio: ${o.svc}\nTrabajo: ${o.desc}\nCliente: ${o.nombre}\nDirección: ${o.dir}\nCuándo: ${o.cuando}\nPago: ${o.pago}\n\n¿Puedes tomarlo? Responde SÍ para confirmar.`;
     return `<div class="card ${esc(o.estado)}" data-id="${esc(o.id)}"><div class="top"><div class="svc">${esc(o.svc)}</div><div class="time">${ago(o.creado)}</div></div>
     <div class="job">${esc(o.desc)}</div>
     <div class="row"><span>Cliente:</span> ${esc(o.nombre)}</div><div class="row"><span>Dirección:</span> ${esc(o.dir)}</div><div class="row"><span>Cuándo:</span> ${esc(o.cuando)}</div><div class="row"><span>Pago:</span> ${esc(o.pago)}</div>
     <div class="st">${EST.map(([k,t])=>`<button data-est="${k}" data-oid="${esc(o.id)}" aria-pressed="${o.estado===k}">${t}</button>`).join('')}</div>
     <select data-asg="${esc(o.id)}" aria-label="Asignar profesional"><option value="">Asignar profesional…</option>${match.length?`<optgroup label="${esc(o.svc)}">${match.map(opt).join('')}</optgroup>`:''}${rest.length?`<optgroup label="Otros">${rest.map(opt).join('')}</optgroup>`:''}</select>
-    ${asg?`<div class="act">${tel?`<a class="btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/52${tel}?text=${encodeURIComponent(msg)}">Avisar a ${esc(asg.nombre)}</a>`:''}</div>`:''}</div>`}).join('');
+    ${asg?`<div class="row"><span>Profesional:</span> ${esc(asg.nombre)} ${o.confirmado?'<span class="pill apr">confirmó ✓</span>':(o.estado==='asignado'?'<span class="pill pen">por confirmar</span>':'')}</div><div class="act">${tel?`<a class="btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/52${tel}?text=${encodeURIComponent(msg)}">Avisar / pedir confirmación</a>`:''}${(!o.confirmado&&o.estado==='asignado')?`<button class="btn ok" data-conf="${esc(o.id)}">Confirmó ✓</button>`:''}</div>`:''}</div>`}).join('');
   return h+'</main>';
 }
 function viewP(){
@@ -148,8 +148,9 @@ function viewP(){
   const ord={pendiente:0,aprobado:1,rechazado:2};
   h+=[...P].sort((a,b)=>(ord[a.estado]||0)-(ord[b.estado]||0)).map(p=>{
     const tel=norm(p.tel),cls=p.estado==='aprobado'?'apr':p.estado==='rechazado'?'rec':'pen';
+    const waMsg=p.estado==='aprobado'?`Hola ${p.nombre}, ¡quedaste aprobado en Torito Chambitas! Te escribiremos por aquí cuando haya un trabajo de ${p.oficio} cerca de ti. Gracias por registrarte.`:'';
     return `<div class="card"><div class="top"><div class="svc">${esc(p.nombre)}</div><span class="pill ${cls}">${esc(p.estado)}</span></div><div class="job">${esc(p.oficio)}</div><div class="row"><span>Experiencia:</span> ${esc(p.exp||'—')}</div><div class="row"><span>WhatsApp:</span> ${esc(p.tel||'—')}</div>
-    <div class="act">${p.estado!=='aprobado'?`<button class="btn ok" data-pst="aprobado" data-pid="${esc(p.id)}">Aprobar</button>`:''}${p.estado!=='rechazado'?`<button class="btn no" data-pst="rechazado" data-pid="${esc(p.id)}">Rechazar</button>`:''}${tel?`<a class="btn soft" target="_blank" rel="noopener noreferrer" href="https://wa.me/52${tel}">WhatsApp</a>`:''}<button class="btn soft" data-pdel="${esc(p.id)}">Eliminar</button></div></div>`}).join('');
+    <div class="act">${p.estado!=='aprobado'?`<button class="btn ok" data-pst="aprobado" data-pid="${esc(p.id)}">Aprobar</button>`:''}${p.estado!=='rechazado'?`<button class="btn no" data-pst="rechazado" data-pid="${esc(p.id)}">Rechazar</button>`:''}${tel?`<a class="btn soft" target="_blank" rel="noopener noreferrer" href="https://wa.me/52${tel}${waMsg?'?text='+encodeURIComponent(waMsg):''}">WhatsApp</a>`:''}<button class="btn soft" data-pdel="${esc(p.id)}">Eliminar</button></div></div>`}).join('');
   return h+'</main>';
 }
 app.addEventListener('click',async e=>{
@@ -158,6 +159,7 @@ app.addEventListener('click',async e=>{
     if(t.dataset.tab){tab=t.dataset.tab;render()}
     else if(t.dataset.f){filt=t.dataset.f;render()}
     else if(t.dataset.est){await db.collection('pedidos').doc(t.dataset.oid).update({estado:t.dataset.est,actualizado:firebase.firestore.FieldValue.serverTimestamp()})}
+    else if(t.dataset.conf){await db.collection('pedidos').doc(t.dataset.conf).update({confirmado:true,actualizado:firebase.firestore.FieldValue.serverTimestamp()})}
     else if(t.dataset.pst){await db.collection('profesionales').doc(t.dataset.pid).update({estado:t.dataset.pst})}
     else if(t.dataset.pdel){if(confirm('¿Eliminar este profesional?'))await db.collection('profesionales').doc(t.dataset.pdel).delete()}
     else if(t.dataset.addp){
@@ -171,9 +173,9 @@ app.addEventListener('change',async e=>{
   const s=e.target.closest('select[data-asg]');if(!s)return;
   const o=O.find(x=>x.id===s.dataset.asg);if(!o)return;
   try{
-    if(!s.value){await db.collection('pedidos').doc(o.id).update({asignado:firebase.firestore.FieldValue.delete(),estado:'nuevo'});return}
+    if(!s.value){await db.collection('pedidos').doc(o.id).update({asignado:firebase.firestore.FieldValue.delete(),confirmado:firebase.firestore.FieldValue.delete(),estado:'nuevo'});return}
     const p=P.find(x=>x.id===s.value);if(!p)return;
-    await db.collection('pedidos').doc(o.id).update({asignado:{id:p.id,nombre:p.nombre,tel:p.tel},estado:o.estado==='nuevo'?'asignado':o.estado,actualizado:firebase.firestore.FieldValue.serverTimestamp()});
+    await db.collection('pedidos').doc(o.id).update({asignado:{id:p.id,nombre:p.nombre,tel:p.tel},confirmado:false,estado:o.estado==='nuevo'?'asignado':o.estado,actualizado:firebase.firestore.FieldValue.serverTimestamp()});
   }catch(x){err=x.message;render()}
 });
 init();

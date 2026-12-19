@@ -354,7 +354,7 @@ async function answer(v){
   const lines=S.kind==='worker'?`Nombre: ${d.wn}\nOficio: ${d.wo}\nExperiencia y zona: ${d.we}\nWhatsApp: ${d.wt}`:`Servicio: ${d.svc}\nTrabajo: ${d.desc}${d.precio?`\nEstimado de mano de obra: ${d.precio}`:''}\nNombre: ${d.nombre}\nDirección: ${d.dir}\nCuándo: ${d.cuando}\nPago: ${d.pago}`;
   await bot(lines,{s:1,h:S.kind==='worker'?'Tu registro':'Tu pedido'});
   const nota=d.precio?' Es un estimado de mano de obra; el material va aparte y el profesional confirma el precio al ver el trabajo. Visita de diagnóstico desde $150, se descuenta si aceptas.':'';
-  await bot(num?(S.kind==='worker'?'Toca el botón naranja para enviarnos tu registro por WhatsApp. ¡Gracias!':`Listo.${nota} Toca el botón naranja para mandarnos tu pedido por WhatsApp. Ahí te confirmamos quién va, cuánto cuesta y a qué hora. Después, mándanos tu ubicación 📍 en ese mismo chat.`):'Todo listo, pero falta configurar el WhatsApp de la central para poder enviarlo.');
+  await bot(num?(S.kind==='worker'?'Toca el botón naranja para enviarnos tu registro por WhatsApp. Lo revisamos y, si todo está bien, te aprobamos y te avisamos por aquí cuando haya un trabajo de tu oficio cerca. Registrarte no tiene costo.':`Listo.${nota} Toca el botón naranja para mandarnos tu pedido por WhatsApp. Ahí te confirmamos quién va, cuánto cuesta y a qué hora. Después, mándanos tu ubicación 📍 en ese mismo chat.`):'Todo listo, pero falta configurar el WhatsApp de la central para poder enviarlo.');
   controls();
 }
 async function start(){
@@ -381,7 +381,7 @@ function reset(){
 qr.addEventListener('click',e=>{
   if(e.target.closest('a[data-send]')){
     if(!S.saved){S.saved=true;const d=S.data;if(S.kind!=='worker')memSave(d);if(allowRemote())saveRemote(S.kind==='worker'?'profesionales':'pedidos',S.kind==='worker'?{nombre:cl(d.wn).slice(0,80),oficio:cl(d.wo).slice(0,60),exp:cl(d.we).slice(0,160),tel:d.wt,estado:'pendiente'}:{svc:cl(d.svc).slice(0,40),desc:cl(d.desc).slice(0,400),nombre:cl(d.nombre).slice(0,80),dir:cl(d.dir).slice(0,160),cuando:cl(d.cuando).slice(0,60),pago:cl(d.pago).slice(0,60),estado:'nuevo'})}
-    setTimeout(async()=>{if(S.mode!=='done'||S.sent||busy)return;S.sent=true;snap();await bot(S.kind==='worker'?'Registro enviado ✅ Te respondemos por WhatsApp.':'Pedido enviado ✅ Te respondemos por WhatsApp para confirmar quién va, cuánto cuesta y a qué hora. No olvides mandarnos tu ubicación 📍 en ese chat.');controls()},600);
+    setTimeout(async()=>{if(S.mode!=='done'||S.sent||busy)return;S.sent=true;snap();await bot(S.kind==='worker'?'Registro enviado ✅ Lo revisamos y te avisamos por WhatsApp cuando quedes aprobado y cuando haya trabajo para ti.':'Pedido enviado ✅ Te respondemos por WhatsApp para confirmar quién va, cuánto cuesta y a qué hora. No olvides mandarnos tu ubicación 📍 en ese chat.');controls()},600);
     return;
   }
   const t=e.target.closest('button');if(!t)return;
