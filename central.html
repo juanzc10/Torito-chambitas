@@ -75,7 +75,7 @@ const EST=[['nuevo','Nuevo'],['asignado','Asignado'],['camino','En camino'],['te
 let db,auth,user=null,O=[],P=[],tab='p',filt='act',first=true,actx=null,unsubs=[],err='';
 const app=$('app');
 
-function norm(v){let d=String(v||'').replace(/\D/g,'');d=d.replace(/^(521|52|044|045)(?=\d{10}$)/,'');return /^[1-9]\d{9}$/.test(d)?d:''}
+function norm(v){let d=String(v||'').replace(/\D/g,'');d=d.replace(/^(521|52|044|045)(?=\d{10}$)/,'');return /^[2-9]\d{9}$/.test(d)&&!/^(\d)\1{9}$/.test(d)?d:''}
 function ago(ts){if(!ts||!ts.toDate)return 'ahora';const m=Math.max(0,Math.round((Date.now()-ts.toDate().getTime())/60000));if(m<1)return 'ahora';if(m<60)return 'hace '+m+' min';const h=Math.floor(m/60);if(h<24)return 'hace '+h+' h';return ts.toDate().toLocaleDateString('es-MX',{day:'numeric',month:'short'})}
 function beep(){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);o.frequency.value=880;g.gain.setValueAtTime(.25,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.6);o.start();o.stop(actx.currentTime+.6)}catch(e){}}
 function load(u){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('No se pudo cargar '+u));document.head.appendChild(s)})}

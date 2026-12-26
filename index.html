@@ -105,7 +105,7 @@ button,input,textarea{font:inherit;color:inherit}
 .sc .ic{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;background:var(--tint,#ffe9dc);color:var(--ico,#cc4309)}
 .sc .ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sc b{font-size:1.02rem;line-height:1.15}
-.sc small{color:var(--mute);font-size:.82rem;line-height:1.25}
+.sc small{color:var(--mute);font-size:.9rem;line-height:1.25}
 .sempty{text-align:center;color:var(--mute);padding:26px 0;grid-column:1/-1}
 .jr{display:flex;align-items:center;gap:14px;min-height:58px;background:#fff;border:2px solid transparent;border-radius:16px;padding:8px 16px;margin-bottom:10px;cursor:pointer;font-size:1.02rem;box-shadow:var(--sh)}
 .jr:has(input:checked){border-color:var(--o);background:#fff1e8}
@@ -192,8 +192,8 @@ const FL={
  cfg:[{k:'num',q:'Escribe el WhatsApp de la central (10 dígitos). Ahí llegarán los pedidos.',t:'text',ph:'Ej. 2821037516',im:'numeric',max:16}]
 };
 const CENTRAL='2821048517'; /* WhatsApp fijo de la central (10 dígitos). Cuando se llena, el engrane se oculta para los clientes. */
-function normNum(v){let d=String(v||'').replace(/\D/g,'');d=d.replace(/^(521|52|044|045)(?=\d{10}$)/,'');return /^[1-9]\d{9}$/.test(d)?d:''}
-const ADMIN=!normNum(CENTRAL)||location.hash==='#admin';
+function normNum(v){let d=String(v||'').replace(/\D/g,'');d=d.replace(/^(521|52|044|045)(?=\d{10}$)/,'');return /^[2-9]\d{9}$/.test(d)&&!/^(\d)\1{9}$/.test(d)?d:''}
+const ADMIN=!normNum(CENTRAL);
 let num=normNum(CENTRAL);if(!num){try{num=normNum(localStorage.getItem('sd-num'))}catch(e){}}
 let S={mode:null,i:0,data:{},log:[],ret:null};
 let MEM={};try{const j=JSON.parse(localStorage.getItem('tc-cliente')||'{}');MEM={nombre:String(j.nombre||'').slice(0,60),dir:String(j.dir||'').slice(0,120)}}catch(e){}
@@ -236,7 +236,7 @@ function fbLoad(){
 }
 function saveRemote(col,obj){return fbLoad().then(db=>db.collection(col).add(Object.assign({},obj,{creado:firebase.firestore.FieldValue.serverTimestamp()}))).catch(e=>console.warn('central:',e&&e.message))}
 function wa(text){return 'https://wa.me/52'+num+'?text='+encodeURIComponent(wf(text))}
-function orderText(d){return `*Torito Chambitas - Pedido de servicio a domicilio*\nServicio: ${cl(d.svc)}\nNombre: ${cl(d.nombre)}\nDirección: ${cl(d.dir)}\nTrabajo: ${cl(d.desc)}${d.precio?`\nEstimado de mano de obra: ${cl(d.precio)}`:''}\nCuándo: ${cl(d.cuando)}\nPago: ${cl(d.pago)}\nTe mando mi ubicación por WhatsApp a continuación`}
+function orderText(d){return `*Torito Chambitas - Pedido de servicio a domicilio*\nServicio: ${cl(d.svc)}\nTrabajo: ${cl(d.desc)}${d.precio?`\nEstimado de mano de obra: ${cl(d.precio)}`:''}\nNombre: ${cl(d.nombre)}\nDirección: ${cl(d.dir)}\nCuándo: ${cl(d.cuando)}\nPago: ${cl(d.pago)}\nTe mando mi ubicación por WhatsApp a continuación`}
 function workerText(d){return `*Quiero trabajar con Torito Chambitas*\nNombre: ${cl(d.wn)}\nOficio: ${cl(d.wo)}\nExperiencia y zona: ${cl(d.we)}\nWhatsApp: ${cl(d.wt)}`}
 const step=()=>S.mode&&FL[S.mode]?FL[S.mode][S.i]:null;
 const chip=(label,cls,attrs)=>`<button type="button" class="c ${cls||''}" ${attrs||''}>${esc(label)}</button>`;
@@ -260,7 +260,7 @@ function controls(){
   }else if(st){
     if(st.t==='wv'){acts+=chip('🛠️ Elegir servicio','main','data-act="wv"')+chip(WORK,'soft','data-v="'+WORK+'"')}
     else if(st.t==='chips'){chips=st.o(S.data).map(o=>chip(o,'','data-v="'+esc(o)+'"')).join('')}
-    else{canType=true;ph=st.ph||'Escribe aquí…';foc=true;im=st.im||'text';max=st.max||120;const sv=S.mode==='order'&&(st.k==='nombre'||st.k==='dir')?MEM[st.k]:'';if(sv)chips=chip('Usar: '+sv,'','data-v="'+esc(sv)+'"')}
+    else{canType=true;ph=st.ph||'Escribe aquí…';foc=true;im=st.im||'text';max=st.max||120;const sv=S.mode==='order'&&(st.k==='nombre'||st.k==='dir')?MEM[st.k]:'';if(sv)chips=chip('Usar: '+sv,'','data-v="'+esc(sv)+'"');if(S.mode==='order'&&st.k==='dir')chips+=chip('📍 Usar mi ubicación','','data-act="geo"')}
     if((S.mode==='order'&&S.i>0)||S.mode==='worker')acts+=chip('← Corregir la anterior','soft','data-act="back"');
   }
   qr.innerHTML=(chips?`<div class="chips">${chips}</div>`:'')+(acts?`<div class="acts">${acts}</div>`:'');
@@ -331,7 +331,6 @@ wv.addEventListener('keydown',e=>{if(e.key!=='Tab'||wv.hidden)return;const f=wvF
 
 async function ask(){
   const st=step();await bot(typeof st.q==='function'?st.q(S.data):st.q);controls();
-  if(st.t==='wv'&&S.mode==='order')setTimeout(()=>{if(step()&&step().t==='wv'&&!busy)wvOpen()},350);
 }
 async function answerSvc(svc,desc,precio){
   const st=step();if(!st||st.t!=='wv')return;
@@ -356,6 +355,7 @@ async function answer(v){
   }
   if(st.k==='wt'){const n=normNum(v);if(!n){await bot('Ese número no es válido. Escríbelo con 10 dígitos, por ejemplo 2821234567.');controls();return}v=n}
   S.data[st.k]=v;S.i++;
+  if(st.k==='cuando'&&v==='Solo cotización'&&S.mode==='order'){S.data.pago='Se acuerda en la cotización';S.i++}
   if(S.i<FL[S.mode].length)return ask();
   S.kind=S.mode==='worker'?'worker':'order';S.mode='done';
   const d=S.data;
@@ -368,7 +368,8 @@ async function answer(v){
 async function start(){
   S={mode:'order',i:0,data:{},log:[{f:'day',t:'Hoy'}],ret:null};renderAll();
   await bot('¡Hola! 👋 Soy el asistente de Torito Chambitas. Te ayudo a pedir un trabajo a domicilio en Perote.');
-  await bot('🔒 Pagas al terminar el trabajo. Nunca te pedimos tarjeta, contraseñas ni códigos por este chat.');
+  let verSec=true;try{if(localStorage.getItem('tc-sec'))verSec=false;else localStorage.setItem('tc-sec','1')}catch(e){}
+  if(verSec)await bot('🔒 Pagas al terminar el trabajo. Nunca te pedimos tarjeta, contraseñas ni códigos por este chat.');
   await ask();
 }
 async function openCfg(){if(busy||S.mode==='cfg')return;wvClose();S.ret={mode:S.mode,i:S.i,inp:inp.value};inp.value='';S.mode='cfg';S.i=0;await ask()}
@@ -386,6 +387,15 @@ function reset(){
   if(!resetArm&&!S.sent){resetArm=true;controls();setTimeout(()=>{resetArm=false;if(S.mode==='done'&&!busy)controls()},3000);return}
   resetArm=false;start();
 }
+function useGeo(){
+  if(busy)return;
+  if(!navigator.geolocation){bot('Tu teléfono no permite compartir la ubicación. Escribe la dirección, por favor.');return}
+  inp.placeholder='Obteniendo tu ubicación…';
+  navigator.geolocation.getCurrentPosition(p=>{
+    const lat=p.coords.latitude.toFixed(5),lng=p.coords.longitude.toFixed(5),link='https://maps.google.com/?q='+lat+','+lng;
+    const cur=inp.value.trim();inp.value=(cur?cur+' 📍 ':'📍 ')+link;inp.placeholder='Agrega una referencia (opcional) y envía';inp.focus();
+  },()=>{inp.placeholder='Escribe la dirección…';bot('No pudimos obtener tu ubicación. Revisa el permiso del navegador o escribe la dirección a mano.')},{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
+}
 qr.addEventListener('click',e=>{
   if(e.target.closest('a[data-send]')){
     if(!S.saved){S.saved=true;const d=S.data;if(S.kind!=='worker')memSave(d);if(allowRemote())saveRemote(S.kind==='worker'?'profesionales':'pedidos',S.kind==='worker'?{nombre:cl(d.wn).slice(0,80),oficio:cl(d.wo).slice(0,60),exp:cl(d.we).slice(0,160),tel:d.wt,estado:'pendiente'}:{svc:cl(d.svc).slice(0,40),desc:cl(d.desc).slice(0,400),nombre:cl(d.nombre).slice(0,80),dir:cl(d.dir).slice(0,160),cuando:cl(d.cuando).slice(0,60),pago:cl(d.pago).slice(0,60),estado:'nuevo'})}
@@ -396,6 +406,7 @@ qr.addEventListener('click',e=>{
   if(t.getAttribute('aria-disabled')==='true')return;
   const a=t.dataset.act;
   if(a==='wv')return wvOpen();
+  if(a==='geo')return useGeo();
   if(a==='cfg')return openCfg();
   if(a==='back')return back();
   if(a==='reset')return reset();
